@@ -1,0 +1,1598 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Agent Coffee</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Agent Coffee is the AI agent for coffee producers and suppliers: it puts your coffees in front of buyers and brings their feedback back to you.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
+<style>
+/* Layout: centered, airy product-site rhythm. Pill chips from the deck, paper panels hold product,
+   ink for type, leaf green for action, ochre only for quality signals (scores). */
+:root{
+  --bg:#FFFFFF;
+  --panel:#F5F5F1;
+  --panel-2:#ECECE6;
+  --ink:#151714;
+  --ink-2:#3B3E39;
+  --muted:#71756D;
+  --line:#E3E3DC;
+  --leaf:#2E6B3B;
+  --leaf-soft:#E5EFE3;
+  --ochre:#9E7118;
+  --ochre-soft:#F5ECD8;
+  --on-ink:#FFFFFF;
+  --shadow:0 1px 2px rgba(21,23,20,.05),0 12px 32px -12px rgba(21,23,20,.14);
+  --sans:"IBM Plex Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --wrap:1160px;
+  --r-lg:20px;--r-md:14px;--r-sm:10px;
+}
+:root{color-scheme:light}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--bg)}
+a{color:inherit}
+h1,h2,h3,h4{margin:0;font-weight:500;letter-spacing:-.02em;text-wrap:balance}
+p{margin:0}
+ul{margin:0;padding:0;list-style:none}
+:focus-visible{outline:2px solid var(--leaf);outline-offset:3px;border-radius:6px}
+
+.wrap{max-width:var(--wrap);margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+section{padding-block:112px}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+/* chips (deck nav pills) */
+.chip{display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 13px;border:1px solid var(--ink);border-radius:999px;font-size:13px;font-weight:500;white-space:nowrap;text-decoration:none;color:var(--ink);background:transparent}
+.chip.solid{background:var(--ink);color:var(--on-ink)}
+.chip.soft{border-color:var(--line);color:var(--ink-2);background:var(--bg)}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--leaf);flex:none}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 22px;border-radius:999px;font:500 15px/1 var(--sans);text-decoration:none;border:1px solid var(--ink);cursor:pointer;transition:transform .15s ease,background .15s ease}
+.btn.primary{background:var(--ink);color:var(--on-ink)}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn:hover{transform:translateY(-1px)}
+.btn.ghost:hover{background:var(--panel)}
+.btn svg{width:16px;height:16px}
+
+/* header */
+header.site{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid transparent;transition:border-color .2s}
+header.site.scrolled{border-bottom-color:var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:20px;height:68px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:600;font-size:16px;letter-spacing:-.01em}
+.mark{width:40px;height:38px;display:grid;place-items:center;flex:none}
+.mark svg{width:100%;height:100%;display:block}
+.phone-top .mark,.ic-head .mark,.record-head .mark{background:var(--panel);border:1px solid var(--line);border-radius:50%}
+.phone-top .mark svg,.ic-head .mark svg,.record-head .mark svg{width:82%;height:82%}
+.agent-mark{width:120px;height:114px;margin:0 auto 22px;display:block}
+.nav-links{display:flex;gap:6px}
+.nav-links a{border-color:transparent}
+.nav-links a:hover{border-color:var(--line)}
+.nav-links a.active{border-color:var(--ink)}
+.nav .btn{height:38px;padding:0 16px;font-size:14px}
+@media (max-width:900px){.nav-links{display:none}}
+
+/* hero */
+.hero{padding-block:88px 40px;text-align:center}
+.hero .chip{margin-bottom:28px}
+.hero h1{font-size:clamp(42px,7.2vw,84px);line-height:1.02;letter-spacing:-.035em;font-weight:500;max-width:14ch;margin:0 auto}
+.hero h1 em{font-style:normal;color:var(--leaf)}
+.hero .lede{font-size:clamp(17px,1.6vw,20px);color:var(--ink-2);max-width:56ch;margin:26px auto 0;line-height:1.55}
+.hero .ctas{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:34px}
+.hero .fine{margin-top:22px;font-size:13px;color:var(--muted)}
+
+/* hero stage: label to record */
+.stage{margin-top:64px;background:var(--panel);border-radius:28px;padding:clamp(20px,4vw,56px);position:relative;overflow:hidden;text-align:left}
+.stage::before{content:"";position:absolute;inset:0;background-image:radial-gradient(var(--line) 1px,transparent 1px);background-size:22px 22px;opacity:.7;pointer-events:none}
+.stage-grid{position:relative;display:grid;grid-template-columns:minmax(0,.92fr) 90px minmax(0,1.08fr);align-items:center;gap:0}
+.stage-note{position:relative;margin-top:22px;font-size:12px;color:var(--muted);text-align:center}
+@media (max-width:860px){.stage-grid{grid-template-columns:minmax(0,1fr);gap:18px}.connector{transform:rotate(90deg);height:56px}}
+
+.label{background:#FBFAF6;color:#1B1C18;border-radius:6px;box-shadow:var(--shadow);padding:22px 22px 18px;border:1px solid #E7E4D9;max-width:420px;justify-self:end;width:100%;position:relative}
+@media (max-width:860px){.label{justify-self:center}}
+.label-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border-bottom:1.5px solid #1B1C18;padding-bottom:12px}
+.label-kicker{font:500 10.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase}
+.label h3{font-size:19px;letter-spacing:-.01em;margin-top:8px;line-height:1.2}
+.label .origin{font-size:12.5px;color:#5E6058;margin-top:3px}
+.score{display:flex;flex-direction:column;align-items:flex-end;flex:none}
+.score b{font:500 30px/1 var(--mono);color:#8A6212;letter-spacing:-.02em}
+.score span{font:500 9.5px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#8A6212;margin-top:4px}
+.label-body{display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:16px;padding-top:14px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+.fields div{min-width:0}
+.fields dt{font:500 9.5px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#7A7C72}
+.fields dd{margin:4px 0 0;font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:480px){.label-body{grid-template-columns:minmax(0,1fr) 72px;gap:12px}.fields{grid-template-columns:minmax(0,1fr)}.label-body .qr{width:72px;height:72px;padding:4px}}
+.qr{width:104px;height:104px;background:#fff;border:1px solid #E7E4D9;border-radius:4px;padding:6px}
+.qr svg{width:100%;height:100%;display:block}
+.scanline{position:absolute;left:14px;right:14px;height:2px;background:var(--leaf);box-shadow:0 0 12px var(--leaf);border-radius:2px;top:18px;opacity:0;animation:scan 2.4s ease-in-out .6s 1 both}
+@keyframes scan{0%{top:18px;opacity:0}12%{opacity:.9}88%{opacity:.9}100%{top:calc(100% - 20px);opacity:0}}
+.label-foot{margin-top:14px;padding-top:10px;border-top:1px dashed #CFCBBE;display:flex;justify-content:space-between;font:500 10px/1 var(--mono);letter-spacing:.08em;color:#7A7C72;text-transform:uppercase}
+
+.connector{display:grid;place-items:center;height:100%}
+.connector svg{width:90px;height:24px;overflow:visible}
+.connector path{stroke:var(--leaf);stroke-width:1.5;fill:none;stroke-dasharray:4 5;animation:dash 1.4s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-18}}
+
+.record{background:var(--bg);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow);overflow:hidden;max-width:520px;width:100%}
+.record-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.record-head .t{display:flex;align-items:center;gap:10px;font-weight:500;font-size:14px;min-width:0}
+.live{display:inline-flex;align-items:center;gap:6px;font:500 11px/1 var(--mono);color:var(--leaf);background:var(--leaf-soft);padding:5px 8px;border-radius:999px;flex:none}
+.live i{width:6px;height:6px;border-radius:50%;background:var(--leaf);animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+.rows{padding:6px 18px 14px}
+.row{display:grid;grid-template-columns:118px minmax(0,1fr);gap:14px;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px;animation:rise .5s ease both}
+.row:last-child{border-bottom:0}
+.row dt{color:var(--muted);font-size:12.5px;padding-top:1px}
+.row dd{margin:0;min-width:0}
+.row:nth-child(1){animation-delay:1.2s}.row:nth-child(2){animation-delay:1.35s}.row:nth-child(3){animation-delay:1.5s}.row:nth-child(4){animation-delay:1.65s}.row:nth-child(5){animation-delay:1.8s}
+@keyframes rise{from{transform:translateY(6px)}to{transform:none}}
+.bar{height:6px;background:var(--panel-2);border-radius:6px;overflow:hidden;margin-top:7px}
+.bar i{display:block;height:100%;width:95%;background:var(--leaf);border-radius:6px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:12px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--ink-2);background:var(--bg)}
+.tag.q{border-color:transparent;background:var(--ochre-soft);color:var(--ochre);font-family:var(--mono);font-weight:500}
+.quote-sm{font-size:13.5px;color:var(--ink-2)}
+.quote-sm b{font-weight:500;color:var(--ink)}
+
+/* market strip */
+.market{padding-block:56px 0}
+.market-head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.eyebrow{font:500 12px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line)}
+.stat{padding:26px 24px 0 0}
+.stat+.stat{padding-left:24px;border-left:1px solid var(--line)}
+.stat b{display:block;font-size:clamp(36px,4.6vw,56px);font-weight:500;letter-spacing:-.04em;line-height:1}
+.stat span{display:block;margin-top:12px;color:var(--ink-2);font-size:15px;max-width:22ch}
+@media (max-width:760px){.stats{grid-template-columns:1fr 1fr}.stat:nth-child(3){padding-left:0;border-left:0}.stat:nth-child(n+3){border-top:1px solid var(--line);margin-top:26px}}
+
+/* section heads */
+.head{text-align:center;max-width:760px;margin:0 auto 56px}
+.head .chip{margin-bottom:20px}
+.head h2{font-size:clamp(32px,4.6vw,54px);line-height:1.06;letter-spacing:-.03em}
+.head p{margin:20px auto 0;color:var(--ink-2);font-size:18px;max-width:60ch}
+.head.left{text-align:left;margin-left:0}
+.head.left p{margin-left:0}
+
+/* problem bento */
+.bento{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}
+.card{background:var(--panel);border-radius:var(--r-lg);padding:28px;min-width:0}
+.span-2{grid-column:span 2}.span-3{grid-column:span 3}.span-4{grid-column:span 4}.span-6{grid-column:span 6}
+@media (max-width:860px){.bento{grid-template-columns:minmax(0,1fr)}.span-2,.span-3,.span-4,.span-6{grid-column:auto}}
+.big{font-size:clamp(44px,5vw,64px);font-weight:500;letter-spacing:-.04em;line-height:1}
+.card .k{display:block;margin-top:14px;color:var(--ink-2)}
+.card .src{display:block;margin-top:18px;font:500 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.card.quote{background:var(--ink);color:var(--on-ink);display:flex;flex-direction:column;justify-content:space-between;gap:28px}
+.card.quote blockquote{margin:0;font-size:clamp(20px,2.3vw,27px);line-height:1.3;letter-spacing:-.015em;text-wrap:pretty}
+.card.quote cite{font-style:normal;font-size:14px;opacity:.72}
+.card.quote cite b{display:block;font-weight:500;opacity:1}
+.pains{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:16px}
+@media (max-width:860px){.pains{grid-template-columns:minmax(0,1fr)}}
+.pain{border:1px solid var(--line);border-radius:var(--r-lg);padding:26px}
+.pain h3{font-size:20px;margin-bottom:10px}
+.pain p{color:var(--ink-2);font-size:15px}
+.pain .ic{width:36px;height:36px;border-radius:10px;background:var(--panel);display:grid;place-items:center;margin-bottom:22px}
+.pain .ic svg{width:18px;height:18px;stroke:var(--ink);fill:none;stroke-width:1.6}
+
+/* product layers */
+.layers{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:16px;align-items:stretch}
+@media (max-width:900px){.layers{grid-template-columns:minmax(0,1fr)}}
+.stack{display:grid;gap:10px}
+.layer{border:1px solid var(--line);border-radius:var(--r-lg);padding:24px 26px;display:grid;grid-template-columns:200px minmax(0,1fr);gap:24px;align-items:center;background:var(--bg)}
+@media (max-width:700px){.layer{grid-template-columns:minmax(0,1fr);gap:14px}}
+.layer h3{font-size:18px}
+.layer .sub{font-size:13px;color:var(--muted);margin-top:4px}
+.layer.core{background:var(--panel);border-color:transparent}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.step{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:9px 12px;font-size:13.5px}
+.step b{font:500 11px/1 var(--mono);color:var(--leaf)}
+.arrow{color:var(--muted);font-size:14px}
+.swap{display:grid;place-items:center;color:var(--muted);font:500 12px/1 var(--mono);height:14px}
+.agent{background:var(--ink);color:var(--on-ink);border-radius:var(--r-lg);padding:26px;display:flex;flex-direction:column;justify-content:flex-start;gap:22px}
+.agent h3{font-size:22px;line-height:1.15}
+.agent ul{display:grid;gap:9px;font-size:14px}
+.agent li{display:flex;gap:10px;align-items:center;opacity:.9}
+.agent li::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.6;flex:none}
+.closing{margin-top:22px;text-align:center;color:var(--ink-2);font-size:17px}
+.closing b{font-weight:500;color:var(--ink)}
+
+.features{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:72px}
+@media (max-width:900px){.features{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){.features{grid-template-columns:minmax(0,1fr)}}
+.feat{padding-top:20px;border-top:1.5px solid var(--ink)}
+.feat h4{font-size:17px;margin-bottom:8px}
+.feat p{font-size:14.5px;color:var(--ink-2)}
+
+/* demo */
+#demo{background:var(--panel)}
+.tabs{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:28px}
+.tab{appearance:none;font:500 14px/1 var(--sans);height:40px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.tab[aria-selected="true"]{background:var(--ink);color:var(--on-ink);border-color:var(--ink)}
+.tab .n{font:500 11px/1 var(--mono);opacity:.6}
+.demo-frame{background:var(--bg);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);overflow:hidden}
+.demo-bar{display:flex;align-items:center;gap:14px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.lights{display:flex;gap:6px}.lights i{width:10px;height:10px;border-radius:50%;background:var(--panel-2)}
+.url{flex:1;max-width:420px;margin:0 auto;height:28px;border-radius:8px;background:var(--panel);display:flex;align-items:center;justify-content:center;font:400 12px/1 var(--mono);color:var(--muted);overflow:hidden;white-space:nowrap}
+.panel{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);min-height:540px}
+.panel[hidden]{display:none!important}
+@media (max-width:900px){.panel{grid-template-columns:minmax(0,1fr)}}
+.panel .screen{padding:28px;background:var(--bg);min-width:0;border-right:1px solid var(--line)}
+@media (max-width:900px){.panel .screen{border-right:0;border-bottom:1px solid var(--line);padding:18px}}
+.panel .explain{padding:36px 32px;display:flex;flex-direction:column;justify-content:center;gap:18px}
+.explain h3{font-size:26px;line-height:1.15}
+.explain p{color:var(--ink-2)}
+.explain ul{display:grid;gap:10px;font-size:15px}
+.explain li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;color:var(--ink-2)}
+.explain li svg{width:16px;height:16px;margin-top:4px;stroke:var(--leaf);fill:none;stroke-width:2}
+
+/* whatsapp mock */
+.phone{max-width:360px;margin:0 auto;border:1px solid var(--line);border-radius:30px;overflow:hidden;background:var(--panel)}
+.phone-top{display:flex;align-items:center;gap:10px;padding:14px 16px;background:var(--bg);border-bottom:1px solid var(--line)}
+.phone-top .mark{width:32px;height:32px;border-radius:50%}
+.phone-top b{font-weight:500;font-size:14px;display:block}
+.phone-top span{font-size:11.5px;color:var(--muted)}
+.chat{padding:16px 12px 18px;display:flex;flex-direction:column;gap:8px;font-size:13.5px;line-height:1.4}
+.msg{max-width:84%;padding:9px 12px;border-radius:14px;background:var(--bg);border:1px solid var(--line);align-self:flex-start}
+.msg.me{align-self:flex-end;background:var(--leaf-soft);border-color:transparent}
+.msg .time{display:block;text-align:right;font-size:10.5px;color:var(--muted);margin-top:3px}
+.opts{display:grid;gap:5px;margin-top:8px}
+.opt{border:1px solid var(--line);border-radius:9px;padding:7px 10px;text-align:center;color:var(--leaf);font-weight:500;font-size:13px}
+.opt.on{background:var(--leaf);color:var(--on-ink);border-color:var(--leaf)}
+.voice{display:flex;align-items:center;gap:10px}
+.voice .play{width:26px;height:26px;border-radius:50%;background:var(--leaf);display:grid;place-items:center;flex:none}
+.voice .play svg{width:10px;height:10px;fill:var(--on-ink)}
+.wave{display:flex;align-items:center;gap:2px;height:22px;flex:1}
+.wave i{width:2.5px;border-radius:2px;background:var(--leaf);opacity:.7}
+.transcript{font-size:12.5px;color:var(--ink-2);margin-top:6px;font-style:italic}
+.lotcard{border:1px solid var(--line);border-radius:10px;margin-top:8px;overflow:hidden}
+.lotcard div{display:flex;justify-content:space-between;gap:10px;padding:6px 10px;font-size:12.5px;border-bottom:1px solid var(--line)}
+.lotcard div:last-child{border-bottom:0}
+.lotcard span{color:var(--muted)}
+.lotcard .sc{color:var(--ochre);font-family:var(--mono);font-weight:500}
+
+/* profile mock */
+.app{display:grid;grid-template-columns:150px minmax(0,1fr);gap:20px;font-size:13px}
+@media (max-width:620px){.app{grid-template-columns:minmax(0,1fr)}.side{display:none}}
+.side{display:grid;gap:3px;align-content:start}
+.side a{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:8px;text-decoration:none;color:var(--ink-2)}
+.side a.on{background:var(--panel);color:var(--ink);font-weight:500}
+.side a .pro{margin-left:auto;font:500 9.5px/1 var(--mono);padding:3px 5px;border-radius:4px;background:var(--ochre-soft);color:var(--ochre)}
+.cover{height:96px;border-radius:12px;background:
+  radial-gradient(circle at 18% 60%,#9B2F25 0 9px,transparent 10px),radial-gradient(circle at 24% 42%,#B9452F 0 10px,transparent 11px),
+  radial-gradient(circle at 30% 64%,#7E2620 0 9px,transparent 10px),radial-gradient(circle at 70% 40%,#A93A2A 0 9px,transparent 10px),
+  radial-gradient(circle at 76% 62%,#C35A3A 0 10px,transparent 11px),radial-gradient(circle at 64% 66%,#8F9A4A 0 8px,transparent 9px),
+  radial-gradient(circle at 46% 30%,#A6B260 0 8px,transparent 9px),linear-gradient(120deg,#30482A,#4E6B35 55%,#2B3F25)}
+.org{display:flex;gap:14px;align-items:flex-end;margin-top:-26px;padding:0 14px}
+.org .av{width:58px;height:58px;border-radius:12px;background:var(--bg);border:3px solid var(--bg);box-shadow:var(--shadow);display:grid;place-items:center;font:600 16px/1 var(--sans);color:var(--leaf)}
+.org-name{padding:12px 14px 0}
+.org-name h4{font-size:19px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ver{font:500 11px/1 var(--sans);color:var(--leaf);background:var(--leaf-soft);padding:4px 8px;border-radius:999px;letter-spacing:0}
+.org-name p{color:var(--muted);margin-top:4px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 14px 0}
+.kpi{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.kpi b{font:500 19px/1 var(--mono);display:block}
+.kpi span{font-size:11.5px;color:var(--muted);display:block;margin-top:5px}
+.lots{margin:16px 14px 0;border:1px solid var(--line);border-radius:10px;overflow-x:auto}
+.lots table{width:100%;border-collapse:collapse;min-width:440px}
+.lots th{font:500 10.5px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
+.lots td{padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+.lots tr:last-child td{border-bottom:0}
+.lots .sc{font-family:var(--mono);font-weight:500;color:var(--ochre);background:var(--ochre-soft);padding:3px 7px;border-radius:6px}
+.avail{color:var(--leaf);font-weight:500}
+
+/* buyer mock */
+.search{border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;gap:12px;align-items:flex-start;background:var(--bg);box-shadow:var(--shadow)}
+.search svg{width:18px;height:18px;flex:none;margin-top:2px;stroke:var(--muted);fill:none;stroke-width:1.8}
+.search p{font-size:15px}
+.ask{margin-top:14px;display:flex;flex-direction:column;gap:8px;font-size:13.5px}
+.ask .q{color:var(--ink-2)}
+.ask .a{display:flex;gap:6px;flex-wrap:wrap}
+.match{margin-top:18px;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.match-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:16px 18px;border-bottom:1px solid var(--line)}
+.match-top small{font:500 10.5px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--leaf)}
+.match-top h4{font-size:18px;margin-top:8px}
+.match-top p{color:var(--muted);font-size:13px;margin-top:3px}
+.match-top .score b{color:var(--ochre)}.match-top .score span{color:var(--ochre)}
+.why{padding:14px 18px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 18px;font-size:13px}
+@media (max-width:520px){.why{grid-template-columns:minmax(0,1fr)}}
+.why div{display:flex;gap:8px;align-items:flex-start;color:var(--ink-2)}
+.why svg{width:14px;height:14px;stroke:var(--leaf);fill:none;stroke-width:2.2;flex:none;margin-top:3px}
+.match-act{display:flex;gap:8px;flex-wrap:wrap;padding:14px 18px;border-top:1px solid var(--line);background:var(--panel)}
+.match-act .btn{height:36px;font-size:13.5px;padding:0 14px}
+.match-act .more{margin-left:auto;align-self:center;font-size:13px;color:var(--muted)}
+.demo-note{text-align:center;margin-top:20px;font-size:13px;color:var(--muted)}
+.gifp{margin:0}
+.gifp[hidden],.demo-frame[hidden]{display:none!important}
+.gif-shell{border-radius:22px;overflow:hidden;background:#F3F4F0;box-shadow:0 0 0 1px var(--line);aspect-ratio:1280/840}
+.gif-shell img{display:block;width:100%;height:auto}
+.gifp figcaption{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:8px 40px;align-items:baseline;margin-top:22px;padding-inline:4px}
+.gifp figcaption .eyebrow{grid-column:1/-1}
+.gifp figcaption h3{font-family:var(--serif);font-weight:400;font-size:clamp(24px,2.6vw,32px);line-height:1.15;letter-spacing:-.015em}
+.gifp figcaption p{color:var(--ink-2);font-size:16px}
+@media (max-width:760px){.gifp figcaption{grid-template-columns:minmax(0,1fr)}}
+
+/* two sides */
+.sides{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media (max-width:860px){.sides{grid-template-columns:minmax(0,1fr)}}
+.side-card{border:1px solid var(--line);border-radius:24px;padding:34px;display:flex;flex-direction:column;gap:22px}
+.side-card .who{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.side-card h3{font-size:28px}
+.side-card .who span{font-size:13px;color:var(--muted)}
+.job{background:var(--panel);border-radius:var(--r-md);padding:18px 20px;font-size:15px;color:var(--ink-2)}
+.job b{display:block;font:500 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.checks{display:grid;gap:12px}
+.checks li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;font-size:15px}
+.checks svg{width:16px;height:16px;margin-top:4px;stroke:var(--leaf);fill:none;stroke-width:2}
+.outcome{margin-top:auto;padding-top:20px;border-top:1px solid var(--line);font-size:17px;line-height:1.45}
+.outcome b{font-weight:500}
+
+/* partners */
+.ptn{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+@media (max-width:900px){.ptn{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){.ptn{grid-template-columns:minmax(0,1fr)}}
+.ptn .card h4{font-size:17px;margin-bottom:12px}
+.ptn .card p{font-size:14px;color:var(--ink-2)}
+.hub{margin-top:16px;border-radius:24px;background:var(--ink);color:var(--on-ink);padding:clamp(28px,4vw,48px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center}
+@media (max-width:860px){.hub{grid-template-columns:minmax(0,1fr);gap:24px}}
+.hub h3{font-size:clamp(26px,3vw,36px);line-height:1.1}
+.hub p{opacity:.78;margin-top:14px}
+.std{display:grid;gap:0}
+.std li{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;padding:13px 0;border-top:1px solid color-mix(in srgb,var(--on-ink) 18%,transparent);font-size:14px}
+.std li:first-child{border-top:0}
+.std b{font-weight:500}
+.std span{opacity:.75}
+@media (max-width:520px){.std li{grid-template-columns:minmax(0,1fr);gap:4px}}
+
+/* model */
+.model{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media (max-width:900px){.model{grid-template-columns:minmax(0,1fr)}}
+.phase{border:1px solid var(--line);border-radius:var(--r-lg);padding:28px;display:flex;flex-direction:column;gap:14px}
+.phase .stage-tag{font:500 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--leaf)}
+.phase h3{font-size:21px;line-height:1.2}
+.phase p,.phase li{font-size:14.5px;color:var(--ink-2)}
+.phase ul{display:grid;gap:10px;margin-top:4px}
+.phase li{padding-left:14px;position:relative}
+.phase li::before{content:"";position:absolute;left:0;top:10px;width:5px;height:5px;border-radius:50%;background:var(--muted)}
+.phase li b{color:var(--ink);font-weight:500}
+.principle{margin-top:16px;background:var(--panel);border-radius:var(--r-lg);padding:22px 28px;display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.principle p{font-size:17px;max-width:70ch}
+
+/* roadmap */
+.road{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media (max-width:860px){.road{grid-template-columns:minmax(0,1fr)}}
+.road .col{border:1px solid var(--line);border-radius:24px;padding:32px}
+.road .col.next{background:var(--panel);border-color:transparent}
+.road h3{font-size:22px;display:flex;align-items:center;gap:10px;margin-bottom:22px}
+.tl{display:grid;gap:0}
+.tl li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--line);font-size:15px}
+.tl li:first-child{border-top:0;padding-top:0}
+.tl .st{width:18px;height:18px;border-radius:50%;margin-top:2px;display:grid;place-items:center}
+.tl .done{background:var(--leaf)}
+.tl .done svg{width:10px;height:10px;stroke:var(--on-ink);fill:none;stroke-width:3}
+.tl .todo{border:1.5px solid var(--muted)}
+.pilot{margin-top:16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);border-radius:var(--r-lg)}
+.pilot div{padding:22px 26px}
+.pilot div+div{border-left:1px solid var(--line)}
+.pilot b{display:block;font-size:30px;font-weight:500;letter-spacing:-.03em;line-height:1}
+.pilot span{display:block;margin-top:8px;font-size:14px;color:var(--ink-2)}
+@media (max-width:640px){.pilot{grid-template-columns:minmax(0,1fr)}.pilot div+div{border-left:0;border-top:1px solid var(--line)}}
+
+/* team */
+.team{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media (max-width:860px){.team{grid-template-columns:minmax(0,1fr)}}
+.team .card{padding:34px;display:flex;flex-direction:column;gap:16px}
+.team .card h3{font-size:24px}
+.team .card p{color:var(--ink-2)}
+.ttt{display:flex;gap:8px;flex-wrap:wrap}
+.pillars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:16px}
+@media (max-width:860px){.pillars{grid-template-columns:minmax(0,1fr)}}
+.pillar{border-top:1.5px solid var(--ink);padding-top:18px}
+.pillar h4{font-size:17px;margin-bottom:6px}
+.pillar p{font-size:14.5px;color:var(--ink-2)}
+
+/* contact */
+.cta{background:linear-gradient(180deg,rgba(14,16,14,.80),rgba(14,16,14,.90)),url("raking.jpg") center/cover,var(--ink);color:#fff;border-radius:32px;padding:clamp(36px,6vw,80px);text-align:center;position:relative;overflow:hidden}
+.cta h2{font-size:clamp(34px,5vw,60px);line-height:1.04;letter-spacing:-.035em;max-width:16ch;margin:0 auto}
+.cta > p{margin:20px auto 0;opacity:.75;max-width:54ch;font-size:18px}
+.aud{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:44px;text-align:left}
+@media (max-width:860px){.aud{grid-template-columns:minmax(0,1fr)}}
+.aud div{border:1px solid color-mix(in srgb,var(--on-ink) 18%,transparent);border-radius:var(--r-md);padding:20px}
+.aud b{display:block;font-weight:500;margin-bottom:6px}
+.aud span{font-size:14px;opacity:.72}
+.mail{margin-top:36px;display:inline-flex;align-items:center;gap:6px;padding:6px 6px 6px 20px;border-radius:999px;background:color-mix(in srgb,var(--on-ink) 10%,transparent)}
+.mail code{font:500 15px/1 var(--mono);user-select:all}
+.mail button{appearance:none;border:0;height:38px;padding:0 16px;border-radius:999px;background:var(--on-ink);color:var(--ink);font:500 14px/1 var(--sans);cursor:pointer}
+
+/* scroll reveal (only applied by JS to content below the first screen) */
+.reveal{transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
+.reveal.pre{opacity:0;transform:translateY(28px)}
+
+/* photo marquee */
+.marquee{overflow:hidden;margin-top:64px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
+.track{display:flex;gap:16px;width:max-content;animation:slide 70s linear infinite}
+.marquee:hover .track{animation-play-state:paused}
+@keyframes slide{to{transform:translateX(calc(-50% - 8px))}}
+@media (prefers-reduced-motion: reduce){.marquee{overflow-x:auto}}
+.ph{position:relative;width:260px;height:340px;border-radius:18px;overflow:hidden;flex:none;margin:0;background:var(--panel)}
+.ph.w{width:440px}
+.ph img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.ph:hover img{transform:scale(1.06)}
+.ph figcaption{position:absolute;left:12px;bottom:12px;background:rgba(255,255,255,.94);color:#151714;font:500 12.5px/1 var(--sans);padding:8px 12px;border-radius:999px;display:flex;gap:8px;align-items:center}
+.ph figcaption i{font:500 10.5px/1 var(--mono);font-style:normal;color:#71756D}
+@media (max-width:640px){.ph{width:200px;height:260px}.ph.w{width:320px}}
+
+/* journey: sticky photo + scrolling steps */
+#journey{padding-top:0}
+.journey{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:64px;align-items:start}
+.j-media{position:sticky;top:96px;height:min(72vh,640px);border-radius:24px;overflow:hidden;background:var(--panel)}
+.j-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.04);transition:opacity .7s ease,transform 1.4s cubic-bezier(.2,.7,.2,1)}
+.j-media img.on{opacity:1;transform:none}
+.j-card{position:absolute;left:18px;right:18px;bottom:18px;background:rgba(255,255,255,.95);color:#151714;border-radius:16px;padding:14px 16px;box-shadow:0 10px 30px -12px rgba(0,0,0,.35);display:flex;justify-content:space-between;align-items:center;gap:12px}
+.j-card b{font-weight:500;font-size:14px;display:block}
+.j-card span{font:500 11px/1.2 var(--mono);color:#71756D;letter-spacing:.04em}
+.j-fields{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.j-fields em{font:500 11px/1 var(--mono);font-style:normal;padding:5px 8px;border-radius:999px;background:#E5EFE3;color:#2E6B3B;animation:pop .45s cubic-bezier(.2,.9,.3,1.3) both}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.j-steps{display:grid}
+.j-step{min-height:62vh;display:flex;flex-direction:column;justify-content:center;gap:14px;opacity:.28;transition:opacity .5s ease}
+.j-step.on{opacity:1}
+.j-step .n{font:500 12px/1 var(--mono);color:var(--leaf);letter-spacing:.1em}
+.j-step h3{font-size:clamp(26px,3vw,36px);line-height:1.1}
+.j-step p{color:var(--ink-2);font-size:17px;max-width:44ch}
+.j-step .tags{margin-top:4px}
+.j-step .tag{background:var(--panel);border-color:transparent}
+.j-step > img{display:none}
+@media (max-width:860px){
+  .journey{grid-template-columns:minmax(0,1fr);gap:0}
+  .j-media{display:none}
+  .j-step{min-height:0;opacity:1;padding-block:28px;border-top:1px solid var(--line)}
+  .j-step > img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:18px;max-width:100%}
+}
+
+/* demo auto-advance progress */
+.demo-progress{height:2px;background:var(--line);border-radius:2px;max-width:420px;margin:-12px auto 28px;overflow:hidden}
+.demo-progress i{display:block;height:100%;width:0;background:var(--ink)}
+
+/* photo bands */
+.photo-card{padding:0;overflow:hidden;position:relative;min-height:280px}
+.photo-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.photo-card:hover img{transform:scale(1.05)}
+.photo-card figcaption{position:absolute;left:14px;bottom:14px;right:14px;background:rgba(255,255,255,.94);color:#151714;border-radius:12px;padding:10px 12px;font-size:13px}
+.band{margin-bottom:16px;border-radius:24px;overflow:hidden;position:relative;height:clamp(240px,34vw,420px)}
+.band img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.08);will-change:transform}
+.band figcaption{position:absolute;left:24px;bottom:22px;color:#fff;font-size:15px;max-width:40ch;text-shadow:0 1px 12px rgba(0,0,0,.45)}
+.band figcaption b{display:block;font-size:clamp(22px,2.6vw,32px);font-weight:500;letter-spacing:-.02em;line-height:1.15;margin-bottom:6px}
+
+/* insights */
+.ins{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:56px;align-items:center}
+@media (max-width:900px){.ins{grid-template-columns:minmax(0,1fr);gap:28px}}
+.ins-list{display:grid}
+.ins-item{appearance:none;background:none;border:0;border-top:1px solid var(--line);text-align:left;padding:22px 0 20px;cursor:pointer;color:var(--ink);font:inherit;position:relative;display:grid;gap:0}
+.ins-item:last-child{border-bottom:1px solid var(--line)}
+.ins-item .it{display:flex;align-items:center;gap:12px;font-size:20px;font-weight:500;letter-spacing:-.01em;color:var(--muted);transition:color .3s}
+.ins-item .it svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.6;flex:none}
+.ins-item .id{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s cubic-bezier(.2,.7,.2,1)}
+.ins-item .id > p{overflow:hidden;color:var(--ink-2);font-size:15.5px;max-width:46ch;padding-left:32px}
+.ins-item[aria-selected="true"] .it{color:var(--ink)}
+.ins-item[aria-selected="true"] .id{grid-template-rows:1fr}
+.ins-item[aria-selected="true"] .id > p{padding-top:10px}
+.ins-item .bar2{position:absolute;left:0;top:-1px;height:2px;width:0;background:var(--ink)}
+.ins-stage{background:var(--panel);border-radius:28px;padding:clamp(18px,3.5vw,44px);position:relative;overflow:hidden;min-height:600px;display:grid;place-items:center}
+.ins-stage::before{content:"";position:absolute;inset:0;background-image:radial-gradient(var(--line) 1px,transparent 1px);background-size:22px 22px;opacity:.7}
+.ins-card{position:relative;background:var(--bg);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);width:100%;max-width:440px;overflow:hidden;animation:cardin .5s cubic-bezier(.2,.7,.2,1) both}
+.ins-card[hidden]{display:none!important}
+@keyframes cardin{from{opacity:0;transform:translateY(14px) scale(.985)}}
+.ic-head{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.ic-head .mark{width:30px;height:30px;border-radius:50%}
+.ic-head b{display:block;font-size:14px;font-weight:500}
+.ic-head span{font-size:11.5px;color:var(--muted)}
+.ic-head .kind{margin-left:auto;font:500 10.5px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--leaf);background:var(--leaf-soft);padding:5px 8px;border-radius:999px}
+.ic-body{padding:16px;display:grid;gap:14px}
+.ic-msg{font-size:15px;line-height:1.5}
+.ic-msg b{font-weight:500}
+.ic-voice{display:flex;align-items:center;gap:10px;background:var(--leaf-soft);border-radius:12px;padding:8px 12px}
+.ic-voice .play{width:26px;height:26px;border-radius:50%;background:var(--leaf);display:grid;place-items:center;flex:none}
+.ic-voice .play svg{width:10px;height:10px;fill:#fff}
+.ic-voice .wave i{background:var(--leaf)}
+.ic-voice small{font:500 11px/1 var(--mono);color:var(--leaf);white-space:nowrap}
+.ic-chart{border:1px solid var(--line);border-radius:14px;padding:12px 12px 8px}
+.ic-chart .cap{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-bottom:6px}
+.ic-chart svg{width:100%;height:auto;display:block;overflow:visible}
+.ic-chart text{font-family:var(--mono);font-size:10px;fill:var(--muted)}
+.ic-chart .hl{fill:var(--ink);font-weight:500}
+.ic-acts{display:flex;gap:6px;flex-wrap:wrap}
+.ic-acts span{font-size:13px;font-weight:500;color:var(--leaf);border:1px solid var(--line);border-radius:999px;padding:7px 12px}
+.ic-acts span:first-child{background:var(--leaf);border-color:var(--leaf);color:#fff}
+.ins-note{position:relative;margin-top:14px;font-size:12px;color:var(--muted);text-align:center}
+.ins-props{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:56px}
+@media (max-width:1000px){.ins-props{grid-template-columns:1fr 1fr}}@media (max-width:560px){.ins-props{grid-template-columns:minmax(0,1fr)}}
+.ins-props div{border-top:1.5px solid var(--ink);padding-top:18px}
+.ins-props h4{font-size:17px;margin-bottom:6px}
+.ins-props p{font-size:14.5px;color:var(--ink-2)}
+.manifesto{margin-top:16px;border-radius:28px;overflow:hidden;position:relative;min-height:clamp(300px,36vw,440px);display:flex;align-items:flex-end;background:#1d2a1b}
+.manifesto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 30%}
+.manifesto::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(12,16,11,.86) 0%,rgba(12,16,11,.55) 55%,rgba(12,16,11,.1) 100%)}
+.manifesto div{position:relative;z-index:1;padding:clamp(24px,4.5vw,56px);color:#fff;max-width:640px}
+.manifesto h3{font-size:clamp(28px,3.6vw,46px);line-height:1.08;letter-spacing:-.03em}
+.manifesto p{margin-top:16px;opacity:.82;font-size:17px;max-width:48ch}
+
+/* ---------- storytelling layer ---------- */
+:root{--serif:"Newsreader",Georgia,"Times New Roman",serif;--cherry:#A3352B;--muted-2:#C3C6BD}
+.hero h1,.head h2,.cta h2,.manifesto h3,.hub h3,.story-text,.belt h2,.stakes-h,.sub-h{font-family:var(--serif);font-weight:400;letter-spacing:-.022em}
+.hero h1{font-size:clamp(44px,7vw,92px);line-height:1.02;max-width:15ch}
+.hero h1 em{font-style:italic;color:var(--leaf)}
+.head h2{font-size:clamp(34px,4.8vw,58px);line-height:1.05}
+.cta h2{font-weight:400}
+
+/* hero faces */
+.faces{display:flex;justify-content:center;align-items:center;gap:12px;margin-top:64px}
+.face{margin:0;position:relative;border-radius:22px;overflow:hidden;flex:none;background:var(--panel);animation:faceIn 1.1s cubic-bezier(.2,.7,.2,1) both}
+.face img{width:100%;height:100%;object-fit:cover;display:block}
+.face:nth-child(1),.face:nth-child(6){width:140px;height:220px;animation-delay:.18s}
+.face:nth-child(2),.face:nth-child(5){width:175px;height:290px;animation-delay:.08s}
+.face:nth-child(3),.face:nth-child(4){width:215px;height:360px}
+.face figcaption{position:absolute;left:10px;bottom:10px;background:rgba(255,255,255,.94);color:#151714;font:500 12px/1 var(--sans);padding:7px 10px;border-radius:999px}
+@keyframes faceIn{from{transform:translateY(40px) scale(.96)}}
+@media (max-width:1180px){.face:nth-child(1),.face:nth-child(6){display:none}}
+@media (max-width:640px){.faces{gap:6px;margin-top:40px}.face:nth-child(2),.face:nth-child(5){width:22%;height:170px}.face:nth-child(3),.face:nth-child(4){width:27%;height:220px}.face figcaption{display:none}}
+
+/* story paragraph */
+.story{padding-block:120px 64px}
+.story .wrap{max-width:1040px}
+.story-text{font-size:clamp(28px,3.7vw,50px);line-height:1.22;margin:0;color:var(--ink)}
+.story-text .w{color:var(--muted-2);transition:color .25s ease}
+.story-text .w.on{color:var(--ink)}
+.story-sign{margin:36px 0 0;display:flex;align-items:center;gap:12px;font:500 13px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--leaf)}
+.story-sign::before{content:"";width:36px;height:1.5px;background:var(--leaf)}
+@media (max-width:640px){.story{padding-block:80px 40px}}
+
+/* globe */
+#belt{padding-top:96px}
+.belt{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:48px;align-items:center}
+@media (max-width:900px){.belt{grid-template-columns:minmax(0,1fr)}}
+.belt h2{font-size:clamp(34px,4.4vw,54px);line-height:1.06;margin-top:20px}
+.belt-copy > p{margin-top:18px;color:var(--ink-2);font-size:18px;max-width:44ch}
+.belt-stats{display:grid;grid-template-columns:1fr 1fr;gap:0;margin:32px 0 0;border-top:1px solid var(--line)}
+.belt-stats div{padding:18px 0;border-bottom:1px solid var(--line)}
+.belt-stats div:nth-child(odd){padding-right:16px;border-right:1px solid var(--line)}
+.belt-stats div:nth-child(even){padding-left:20px}
+.belt-stats dt{font-size:clamp(30px,3.4vw,42px);font-weight:500;letter-spacing:-.04em;line-height:1}
+.belt-stats dd{margin:8px 0 0;color:var(--ink-2);font-size:14.5px}
+.legend{display:flex;gap:18px;flex-wrap:wrap;margin-top:22px;font-size:13px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.legend i{width:9px;height:9px;border-radius:50%;background:var(--leaf)}
+.legend i.g{background:var(--muted-2)}
+.legend i.t{width:18px;height:0;border-radius:0;border-top:1.5px dashed var(--ochre);background:none}
+.globe-wrap{position:relative;aspect-ratio:1/1;width:100%;max-width:620px;justify-self:center;cursor:grab;touch-action:pan-y}
+.globe-wrap:active{cursor:grabbing}
+.globe-wrap canvas{width:100%;height:100%;display:block}
+.globe-hint{position:absolute;left:50%;bottom:2%;transform:translateX(-50%);font:500 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);background:var(--bg);border:1px solid var(--line);padding:7px 10px;border-radius:999px;white-space:nowrap}
+.chain{margin-top:72px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border:1px solid var(--line);border-radius:24px;overflow:hidden}
+.chain > div{padding:26px 24px;position:relative;min-width:0}
+.chain > div + div{border-left:1px solid var(--line)}
+.chain > div + div::before{content:"";position:absolute;left:-7px;top:50%;width:12px;height:12px;background:var(--bg);border-top:1px solid var(--line);border-right:1px solid var(--line);transform:translateY(-50%) rotate(45deg)}
+.chain .k{font:500 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.chain h4{font-size:20px;margin:12px 0 6px}
+.chain p{font-size:14px;color:var(--ink-2)}
+.chain .seen{background:var(--ink);color:#fff}
+.chain .seen .k{color:#9FD3A8}
+.chain .seen p{color:rgba(255,255,255,.75)}
+.chain > div.seen + div::before{background:var(--bg)}
+.chain .seen::before{background:var(--ink)!important;border-color:var(--ink)!important}
+@media (max-width:860px){.chain{grid-template-columns:1fr 1fr}.chain > div:nth-child(3){border-left:0}.chain > div:nth-child(n+3){border-top:1px solid var(--line)}.chain > div::before{display:none}}
+.chain-line{text-align:center;font-family:var(--serif);font-size:clamp(24px,2.8vw,34px);line-height:1.2;letter-spacing:-.015em;max-width:26ch;margin:56px auto 0}
+.chain-line em{font-style:italic;color:var(--leaf)}
+
+/* stakes */
+.stakes-wrap{margin-top:16px;border-radius:24px;background:var(--panel);padding:clamp(24px,4vw,48px)}
+.stakes-h{font-size:clamp(26px,3vw,38px);line-height:1.12;max-width:24ch}
+.stakes{display:grid;grid-template-columns:auto 1fr auto 1fr auto;align-items:center;gap:14px;margin-top:32px}
+.sk-k{display:block;font:500 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
+.sk-circle{width:148px;height:148px;border-radius:50%;background:var(--leaf);color:#fff;display:grid;place-items:center;text-align:center;align-content:center}
+.sk-circle b{font-family:var(--serif);font-weight:400;font-size:64px;line-height:.9}
+.sk-circle span{font-size:13px;opacity:.85}
+.sk-line{height:2px;background:repeating-linear-gradient(90deg,var(--ink-2) 0 6px,transparent 6px 12px);background-size:24px 2px;animation:flow 1s linear infinite;opacity:.5}
+@keyframes flow{to{background-position:24px 0}}
+.sk-dec ul{display:grid;gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:10px;min-width:200px}
+.sk-dec li{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;font-weight:500;color:var(--muted);transition:background .35s,color .35s}
+.sk-dec li::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.sk-dec li.on[data-v="p"]{background:var(--leaf-soft);color:var(--leaf)}
+.sk-dec li.on[data-v="r"]{background:var(--ochre-soft);color:var(--ochre)}
+.sk-dec li.on[data-v="x"]{background:#F6E3E0;color:var(--cherry)}
+.sk-out{background:var(--ink);color:#fff;border-radius:18px;padding:22px 24px;min-width:230px}
+.sk-out .sk-k{color:rgba(255,255,255,.6)}
+.sk-out b{display:block;font-family:var(--serif);font-weight:400;font-size:52px;line-height:1;letter-spacing:-.02em}
+.sk-out span.s{display:block;margin-top:8px;font-size:14px;opacity:.8}
+.sk-out .res{display:block;margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.18);font-size:13.5px;min-height:1.5em}
+.stakes-foot{margin-top:28px;font-size:14px;color:var(--ink-2)}
+@media (max-width:900px){.stakes{grid-template-columns:minmax(0,1fr);justify-items:start}.sk-line{width:2px;height:28px;background:repeating-linear-gradient(180deg,var(--ink-2) 0 6px,transparent 6px 12px);margin-left:72px;animation:none}.sk-out,.sk-dec ul{min-width:0;width:100%}}
+
+/* thesis */
+#agent .head{max-width:900px}
+#agent .head h2{font-size:clamp(40px,6vw,76px);line-height:1.02}
+#agent .ctas{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:30px}
+
+/* smart sample profile */
+.pillars3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media (max-width:860px){.pillars3{grid-template-columns:minmax(0,1fr)}}
+.pillars3 > div{border-top:1.5px solid var(--ink);padding-top:20px}
+.pillars3 h4{font-size:19px;margin-bottom:8px}
+.pillars3 p{font-size:15px;color:var(--ink-2)}
+.profile{display:grid;grid-template-columns:minmax(0,.8fr) 64px minmax(0,1.2fr);align-items:center;margin-top:56px;gap:0}
+@media (max-width:860px){.profile{grid-template-columns:minmax(0,1fr);gap:14px}.profile .connector{transform:rotate(90deg);height:40px}}
+.phys{margin:0;border-radius:22px;overflow:hidden;position:relative;aspect-ratio:4/5;max-width:100%}
+.phys img{width:100%;height:100%;object-fit:cover;display:block}
+.phys figcaption{position:absolute;left:14px;right:14px;bottom:14px;background:rgba(255,255,255,.95);color:#151714;border-radius:14px;padding:12px 14px}
+.phys figcaption small{display:block;font:500 10.5px/1 var(--mono);letter-spacing:.1em;color:#71756D;margin-bottom:6px}
+.digital{border:1px solid var(--line);border-radius:22px;background:var(--bg);box-shadow:var(--shadow);overflow:hidden}
+.digital-h{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid var(--line)}
+.digital-h b{font-weight:500}
+.digital-h small{font:500 10.5px/1 var(--mono);letter-spacing:.1em;color:var(--muted)}
+.layers7{display:grid;grid-template-columns:1fr 1fr}
+.layers7 li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;padding:15px 20px;border-bottom:1px solid var(--line);font-size:14.5px;align-items:baseline}
+.layers7 li:nth-child(odd){border-right:1px solid var(--line)}
+.layers7 li span{font:500 11px/1 var(--mono);color:var(--leaf)}
+.layers7 li.grow{background:var(--leaf-soft)}
+@media (max-width:560px){.layers7{grid-template-columns:minmax(0,1fr)}.layers7 li:nth-child(odd){border-right:0}}
+.digital-f{padding:14px 20px;font-size:13.5px;color:var(--ink-2)}
+.sub-h{font-size:clamp(28px,3.4vw,42px);line-height:1.08;text-align:center;max-width:22ch;margin:110px auto 16px}
+.sub-p{text-align:center;color:var(--ink-2);font-size:17px;max-width:58ch;margin:0 auto 44px}
+.adv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:16px}
+@media (max-width:860px){.adv{grid-template-columns:minmax(0,1fr)}}
+.adv > div{background:var(--panel);border-radius:var(--r-lg);padding:24px}
+.adv h4{font-size:18px;margin-bottom:8px}
+.adv p{font-size:14.5px;color:var(--ink-2)}
+
+/* exchange toggle */
+.xchg{border:1px solid var(--line);border-radius:24px;padding:clamp(20px,4vw,40px);margin-bottom:16px}
+.x-toggle{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:var(--panel)}
+.x-toggle button{appearance:none;border:0;background:none;height:36px;padding:0 16px;border-radius:999px;font:500 14px/1 var(--sans);color:var(--ink-2);cursor:pointer}
+.x-toggle button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.x-top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.x-sum{font-family:var(--serif);font-size:clamp(20px,2.2vw,26px);letter-spacing:-.01em}
+.x-row{display:grid;grid-template-columns:120px minmax(0,1fr) 120px;align-items:center;gap:16px;margin-top:36px}
+.x-node{height:120px;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-items:center;font-weight:500;font-size:15px;aspect-ratio:1/1}
+.x-mid{display:grid;gap:14px;justify-items:center}
+.x-lane{width:100%;display:grid;gap:6px;justify-items:center}
+.x-cap{font-size:13px;color:var(--ink-2);text-align:center}
+.x-line{display:block;width:100%;height:2px;position:relative;background:var(--ink-2)}
+.x-line::after{content:"";position:absolute;top:50%;width:8px;height:8px;border-top:2px solid var(--ink-2);border-right:2px solid var(--ink-2)}
+.fwd .x-line::after{right:0;transform:translateY(-50%) rotate(45deg)}
+.back .x-line::after{left:0;transform:translateY(-50%) rotate(-135deg)}
+.x-line i{position:absolute;top:-3px;width:8px;height:8px;border-radius:50%;background:var(--leaf);opacity:0}
+.fwd .x-line i{animation:goR 2.4s linear infinite}
+.back .x-line i{animation:goL 2.4s linear infinite}
+.x-line i:nth-child(2){animation-delay:.8s}.x-line i:nth-child(3){animation-delay:1.6s}
+@keyframes goR{0%{left:0;opacity:0}10%{opacity:1}90%{opacity:1}100%{left:100%;opacity:0}}
+@keyframes goL{0%{left:100%;opacity:0}10%{opacity:1}90%{opacity:1}100%{left:0;opacity:0}}
+.x-sample{padding:10px 18px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-weight:500;font-size:14px;transition:background .4s,color .4s}
+.xchg[data-mode="today"] .back .x-line{background:repeating-linear-gradient(90deg,var(--muted-2) 0 5px,transparent 5px 10px)}
+.xchg[data-mode="today"] .back .x-line::after{border-color:var(--muted-2)}
+.xchg[data-mode="today"] .back .x-cap{color:var(--muted)}
+.xchg[data-mode="today"] .x-line i{display:none}
+.xchg[data-mode="with"] .x-sample{background:var(--leaf);color:#fff;border-color:var(--leaf)}
+.x-out{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:28px}
+.x-out div{font-size:14.5px;color:var(--ink-2)}
+.x-out div:last-child{text-align:right}
+.x-out b{display:block;color:var(--ink);font-weight:500;margin-bottom:4px}
+@media (max-width:640px){.x-row{grid-template-columns:72px minmax(0,1fr) 72px;gap:8px}.x-node{height:72px;font-size:13px}.x-cap{font-size:12px}}
+
+/* partners wall */
+.wall{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+@media (max-width:900px){.wall{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){.wall{grid-template-columns:minmax(0,1fr)}}
+.wall > div{display:grid;gap:10px;align-content:start}
+.wall h4{font:500 11.5px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding-bottom:12px;border-bottom:1px solid var(--line)}
+.wm{border:1px solid var(--line);border-radius:16px;height:96px;display:grid;place-items:center;text-align:center;padding:12px;font-weight:600;font-size:17px;letter-spacing:-.01em;color:var(--ink-2);transition:color .3s,border-color .3s,transform .3s}
+.wm small{display:block;font:500 10.5px/1.3 var(--mono);letter-spacing:.06em;color:var(--muted);margin-top:4px;text-transform:uppercase}
+.wm.serif{font-family:var(--serif);font-weight:500;font-size:19px}
+.wm:hover{color:var(--ink);border-color:var(--ink);transform:translateY(-2px)}
+
+/* go-to-market flow */
+.gtm{display:grid;grid-template-columns:minmax(0,1fr) 48px minmax(0,.8fr) 48px minmax(0,1fr);align-items:center;margin-bottom:16px}
+.gtm .connector svg{width:48px}
+.gtm-card{border-radius:22px;padding:26px;background:var(--panel);min-width:0}
+.gtm-card .k{font:500 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--leaf)}
+.gtm-card h4{font-size:19px;margin:12px 0 8px;line-height:1.25}
+.gtm-card p{font-size:14.5px;color:var(--ink-2)}
+.gtm-mid{border-radius:50%;aspect-ratio:1/1;background:var(--leaf);color:#fff;display:grid;place-items:center;text-align:center;align-content:center;padding:18px;max-width:220px;justify-self:center;width:100%}
+.gtm-mid b{font-family:var(--serif);font-weight:400;font-size:26px;line-height:1.05}
+.gtm-mid span{font-size:12.5px;opacity:.85;margin-top:8px}
+.gtm-bar{grid-column:1/-1;margin-top:16px;border-radius:16px;background:var(--ink);color:#fff;padding:16px 22px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:15px}
+.gtm-bar b{font:500 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#9FD3A8}
+@media (max-width:900px){.gtm{grid-template-columns:minmax(0,1fr)}.gtm .connector{transform:rotate(90deg);height:40px}.gtm-mid{max-width:180px}}
+.model.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:1000px){.model.four{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.model.four{grid-template-columns:minmax(0,1fr)}}
+
+/* roadmap grid */
+.rm{border:1px solid var(--line);border-radius:24px;overflow:hidden}
+.rm-row{display:grid;grid-template-columns:150px minmax(0,1fr) minmax(0,1fr)}
+.rm-row + .rm-row{border-top:1px solid var(--line)}
+.rm-row > div{padding:22px 24px;min-width:0;font-size:15px;color:var(--ink-2)}
+.rm-row > div + div{border-left:1px solid var(--line)}
+.rm-head > div{font:500 12px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink);background:var(--panel)}
+.rm-head small{display:block;color:var(--muted);margin-top:4px}
+.rm-row .lbl{font-family:var(--serif);font-size:24px;color:var(--ink);display:flex;align-items:center;gap:10px}
+.rm-row .lbl i{width:10px;height:10px;border-radius:50%;background:var(--leaf)}
+.rm-row:nth-child(3) .lbl i{background:var(--ochre)}.rm-row:nth-child(4) .lbl i{background:var(--ink)}
+@media (max-width:760px){.rm-row{grid-template-columns:minmax(0,1fr)}.rm-row > div + div{border-left:0;border-top:1px solid var(--line)}.rm-head{display:none}.rm-row > div[data-m]::before{content:attr(data-m);display:block;font:500 11px/1 var(--mono);letter-spacing:.08em;color:var(--muted);margin-bottom:8px;text-transform:uppercase}}
+.now{margin-top:16px;display:flex;gap:16px;align-items:center;background:var(--panel);border-radius:18px;padding:18px 22px;font-size:15px;color:var(--ink-2)}
+.now b{flex:none;font:500 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--leaf);display:flex;align-items:center;gap:8px}
+.now b i{width:8px;height:8px;border-radius:50%;background:var(--leaf);animation:pulse 1.6s ease-in-out infinite}
+@media (max-width:640px){.now{flex-direction:column;align-items:flex-start}}
+
+/* team */
+.people{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;margin-bottom:16px}
+@media (max-width:900px){.people{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:520px){.people{grid-template-columns:1fr 1fr}}
+.person{border:1px solid var(--line);border-radius:20px;padding:22px;display:grid;gap:14px;justify-items:start}
+.av2{width:60px;height:60px;border-radius:50%;background:var(--leaf-soft);color:var(--leaf);display:grid;place-items:center;font-family:var(--serif);font-size:24px}
+.person b{display:block;font-weight:500;font-size:16px}
+.person span{font-size:13.5px;color:var(--muted)}
+
+/* hover lift on cards */
+.pain,.phase,.side-card,.ptn .card{transition:transform .5s cubic-bezier(.2,.7,.2,1),box-shadow .35s ease,opacity .8s ease}
+.pain:hover,.phase:hover,.side-card:hover,.ptn .card:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+
+footer{padding-block:48px 56px;border-top:1px solid var(--line);margin-top:112px}
+.foot{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:center;font-size:13.5px;color:var(--muted)}
+.foot .brand{color:var(--ink)}
+.foot nav{display:flex;gap:18px;flex-wrap:wrap}
+.foot nav a{text-decoration:none}
+.foot nav a:hover{color:var(--ink)}
+@media (max-width:640px){section{padding-block:80px}}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><symbol id="ac-logo" viewBox="5 15 80 76"><g fill="none" stroke="#151714" stroke-opacity=".28" stroke-width=".9" stroke-linecap="round"><line x1="38" y1="36" x2="51.86" y2="44"/><line x1="51.86" y1="60" x2="38" y2="68"/><line x1="38" y1="68" x2="24.14" y2="60"/><line x1="24.14" y1="60" x2="24.14" y2="44"/><line x1="24.14" y1="44" x2="38" y2="36"/><line x1="51.86" y1="44" x2="67.08" y2="39.06"/><line x1="67.08" y1="39.06" x2="76.48" y2="52"/><line x1="67.08" y1="64.94" x2="51.86" y2="60"/><line x1="24.14" y1="44" x2="12.88" y2="37.5"/><line x1="38" y1="68" x2="38" y2="81"/><line x1="67.08" y1="39.06" x2="71.1" y2="26.7"/><line x1="39.05" y1="36.00" x2="39.05" y2="23.00"/><line x1="36.95" y1="36.00" x2="36.95" y2="23.00"/><line x1="23.62" y1="59.09" x2="12.36" y2="65.59"/><line x1="24.66" y1="60.91" x2="13.40" y2="67.41"/><line x1="50.81" y1="44.00" x2="50.81" y2="60.00"/><line x1="52.91" y1="44.00" x2="52.91" y2="60.00"/><line x1="75.63" y1="51.38" x2="66.23" y2="64.32"/><line x1="77.33" y1="52.62" x2="67.93" y2="65.56"/></g><g><use href="#ac-bean" x="38" y="36" fill="#24170F"/><use href="#ac-bean" x="51.86" y="44" fill="#24170F"/><use href="#ac-bean" x="51.86" y="60" fill="#24170F"/><use href="#ac-bean" x="38" y="68" fill="#B5784A"/><use href="#ac-bean" x="24.14" y="60" fill="#24170F"/><use href="#ac-bean" x="24.14" y="44" fill="#B5784A"/><use href="#ac-bean" x="67.08" y="39.06" fill="#B5784A"/><use href="#ac-bean" x="76.48" y="52" fill="#24170F"/><use href="#ac-bean" x="67.08" y="64.94" fill="#B5784A"/><use href="#ac-bean" x="38" y="23" fill="#7FA66B"/><use href="#ac-bean" x="12.88" y="66.5" fill="#7FA66B"/><use href="#ac-bean" x="12.88" y="37.5" fill="#24170F"/><use href="#ac-bean" x="38" y="81" fill="#24170F"/><use href="#ac-bean" x="71.1" y="26.7" fill="#24170F"/></g></symbol><symbol id="ac-bean" overflow="visible"><g transform="rotate(-38)"><ellipse rx="5.5" ry="4.15"/><path d="M-4.6 .2C-2 -2.1 1.9 2.3 4.6 -.2" fill="none" stroke="#fff" stroke-width="1.05" stroke-linecap="round"/></g></symbol></defs></svg>
+<header class="site" id="hdr">
+  <div class="wrap nav">
+    <a class="brand" href="#top" aria-label="Agent Coffee home">
+      <span class="mark"><svg viewBox="0 0 80 76" aria-hidden="true"><use href="#ac-logo" width="80" height="76"/></svg></span>
+      agent coffee
+    </a>
+    <nav class="nav-links" aria-label="Sections">
+      <a class="chip" href="#story">Story</a>
+      <a class="chip" href="#problem">Challenge</a>
+      <a class="chip" href="#agent">Product</a>
+      <a class="chip" href="#demo">Demo</a>
+      <a class="chip" href="#insights">Insights</a>
+    </nav>
+    <a class="btn primary" href="#contact">Join the pilot</a>
+  </div>
+</header>
+
+<main id="top">
+  <!-- HERO -->
+  <div class="wrap hero">
+    <span class="chip soft"><span class="dot"></span>Agent Coffee · by Ethos Agriculture</span>
+    <h1>Your coffee travels the world. <em>Now your name can too.</em></h1>
+    <p class="lede">Agent Coffee is your AI agent in the coffee trade. It puts your coffees in front of buyers, brings their feedback back to you, and turns weather, market and quality data into simple advice on WhatsApp.</p>
+    <div class="ctas">
+      <a class="btn primary" href="#story">See how it works
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 3v10M4 9l4 4 4-4"/></svg></a>
+      <a class="btn ghost" href="#contact">Join the pilot</a>
+    </div>
+    <div class="faces">
+      <figure class="face"><img src="picker.jpg" alt="A picker harvesting ripe coffee cherries"><figcaption>Harvest</figcaption></figure>
+      <figure class="face"><img src="cherries-hand.jpg" alt="A hand holding ripe red coffee cherries"><figcaption>Ripe cherry</figcaption></figure>
+      <figure class="face"><img src="farmer-portrait.jpg" alt="A smiling smallholder farmer in a woven hat"><figcaption>The producer</figcaption></figure>
+      <figure class="face"><img src="valley.jpg" alt="Green coffee-growing highlands where the farms are"><figcaption>The highlands</figcaption></figure>
+      <figure class="face"><img src="drying-beds.jpg" alt="Coffee processing on raised drying beds"><figcaption>Processing</figcaption></figure>
+      <figure class="face"><img src="raking.jpg" alt="Workers raking coffee on a drying patio"><figcaption>Drying</figcaption></figure>
+    </div>
+  </div>
+
+  <!-- STORY -->
+  <section id="story" class="story" aria-label="The story behind your cup">
+    <div class="wrap">
+      <p class="story-text" id="storyText">You tend your coffee for years. You pick it cherry by cherry, process it, dry it in the sun and sort it by hand. Then a small bag of green beans crosses an ocean, carrying the hopes of your whole harvest. A stranger tastes it and decides its fate. Too often, no one writes back.</p>
+      <p class="story-sign">Agent Coffee makes sure someone does</p>
+    </div>
+  </section>
+
+  <!-- PHOTO MARQUEE -->
+  <div class="marquee" aria-label="Scenes from coffee origin">
+    <div class="track" id="track">
+      <figure class="ph"><img src="picker.jpg" alt="Coffee picker harvesting ripe cherries into a basket" loading="lazy"><figcaption>Harvest <i>Cherry</i></figcaption></figure>
+      <figure class="ph w"><img src="valley.jpg" alt="Green coffee-growing valley surrounded by mountains" loading="lazy"><figcaption>Origin <i>Highlands</i></figcaption></figure>
+      <figure class="ph"><img src="cherries-hand.jpg" alt="Hand holding ripe red coffee cherries" loading="lazy"><figcaption>Selection <i>Ripe only</i></figcaption></figure>
+      <figure class="ph w"><img src="raking.jpg" alt="Workers raking parchment coffee on a drying patio" loading="lazy"><figcaption>Drying <i>Patio</i></figcaption></figure>
+      <figure class="ph"><img src="farmer-portrait.jpg" alt="Smiling smallholder farmer in a woven hat" loading="lazy"><figcaption>Producer <i>Smallholder</i></figcaption></figure>
+      <figure class="ph w"><img src="green-beans.jpg" alt="Pile of green coffee beans" loading="lazy"><figcaption>Green coffee <i>Graded</i></figcaption></figure>
+      <figure class="ph w"><img src="cupping.jpg" alt="Cupper evaluating coffee at a cupping table" loading="lazy"><figcaption>Cupping <i>Score</i></figcaption></figure>
+      <figure class="ph"><img src="farmer-bucket.jpg" alt="Farmer holding a bucket of ripe coffee cherries" loading="lazy"><figcaption>Intake <i>Station</i></figcaption></figure>
+      <figure class="ph w"><img src="sacks.jpg" alt="Jute sacks of raw arabica coffee ready for export" loading="lazy"><figcaption>Export <i>60 kg bags</i></figcaption></figure>
+    </div>
+  </div>
+
+  <!-- BELT -->
+  <section id="belt">
+    <div class="wrap belt">
+      <div class="belt-copy">
+        <span class="chip">The coffee belt</span>
+        <h2>Grown in a narrow band around the equator. Enjoyed everywhere.</h2>
+        <p>Coffee grows almost entirely between the tropics, mostly on small family farms like the ones you work with. From there, it reaches every corner of the world.</p>
+        <dl class="belt-stats">
+          <div><dt data-count="12.5" data-suf="M">12.5M</dt><dd>coffee farms</dd></div>
+          <div><dt data-count="60">60</dt><dd>producing countries</dd></div>
+          <div><dt data-count="2.2" data-suf="B">2.2B</dt><dd>cups every day</dd></div>
+          <div><dt data-count="500" data-pre="$" data-suf="B">$500B</dt><dd>global coffee industry</dd></div>
+        </dl>
+        <div class="legend"><span><i></i>Coffee-producing countries</span><span><i class="t"></i>Tropics of Cancer and Capricorn</span></div>
+      </div>
+      <div class="globe-wrap" id="globeWrap">
+        <canvas id="globe" role="img" aria-label="A rotating globe. Coffee-producing countries form a green band between the tropics, from Central and South America through East Africa to Southeast Asia."></canvas>
+        <span class="globe-hint">Drag to turn the globe</span>
+      </div>
+    </div>
+    <div class="wrap">
+      <div class="chain">
+        <div><span class="k">12.5 million</span><h4>Farms</h4><p>Smallholders who grow and pick the cherry</p></div>
+        <div class="seen"><span class="k">That's you</span><h4>Suppliers</h4><p>Cooperatives, mills and exporters who process, grade and sell it</p></div>
+        <div><span class="k">The buyers</span><h4>Importers and roasters</h4><p>Who cup the samples and decide what to buy</p></div>
+        <div><span class="k">2.2 billion a day</span><h4>The cup</h4><p>Where your work ends up, far from where it began</p></div>
+      </div>
+      <p class="chain-line">Behind every cup are suppliers like you. <em>The market barely knows them.</em></p>
+    </div>
+  </section>
+
+  <!-- PROBLEM -->
+  <section id="problem" style="padding-top:0">
+    <div class="wrap">
+      <div class="head">
+        <span class="chip">The challenge</span>
+        <h2>You do the work. Others hold the visibility.</h2>
+        <p>You connect farmers to markets, training and finance. You trade millions of dollars a year and support thousands of rural jobs. Yet most buyers know you only through the little an importer or roaster passes on.</p>
+      </div>
+
+      <div class="pains" style="margin-top:0;margin-bottom:16px">
+        <div class="pain">
+          <div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><path d="M4 4l16 16"/></svg></div>
+          <h3>Your value goes unseen</h3>
+          <p>Your certifications, traceability and quality data sit scattered across documents and platforms, hard to use and invisible to buyers.</p>
+        </div>
+        <div class="pain">
+          <div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
+          <h3>Gatekeepers hold your visibility</h3>
+          <p>Buyers mostly see you through the limited information importers or roasters choose to share.</p>
+        </div>
+        <div class="pain">
+          <div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10l-1 4H8z"/><path d="M8 7c-2 3-2 9 0 14h8c2-5 2-11 0-14"/></svg></div>
+          <h3>Your sample does all the talking</h3>
+          <p>Every sale starts with a green coffee sample. Sending one is costly, unstructured, and rarely brings anything back.</p>
+        </div>
+      </div>
+
+      <div class="stakes-wrap">
+        <h3 class="stakes-h">One small sample can decide the fate of your whole harvest.</h3>
+        <div class="stakes" aria-label="One sample leads to a buyer decision with a harvest lot of over 150,000 dollars at stake">
+          <div class="sk-in"><span class="sk-k">Small input</span><div class="sk-circle"><b>1</b><span>sample · 300 g</span></div></div>
+          <div class="sk-line" aria-hidden="true"></div>
+          <div class="sk-dec"><span class="sk-k">Buyer evaluation</span>
+            <ul id="skList"><li data-v="p" class="on">Proceed</li><li data-v="r">Reprice</li><li data-v="x">Reject</li></ul></div>
+          <div class="sk-line" aria-hidden="true"></div>
+          <div class="sk-out"><span class="sk-k">Large exposure</span><b>$150K+</b><span class="s">harvest lot at stake</span><span class="res" id="skRes">Your lot sells at the price it deserves.</span></div>
+        </div>
+      </div>
+
+      <div class="bento" style="margin-top:16px">
+        <div class="card span-2"><div class="big">~20M</div><span class="k">coffee samples sent every year</span><span class="src">Working estimate</span></div>
+        <div class="card span-2"><div class="big">~$50</div><span class="k">what each sample costs you to prepare and send</span><span class="src">Working estimate</span></div>
+        <div class="card span-2"><div class="big">~$1B</div><span class="k">spent on sampling each year, with little learning kept</span><span class="src">Working estimate</span></div>
+        <figure class="card photo-card span-2" style="margin:0"><img src="farmer-portrait.jpg" alt="Smallholder coffee farmer" loading="lazy"><figcaption>Good coffees get passed over because their value was never communicated.</figcaption></figure>
+        <figure class="card quote span-4" style="margin:0">
+          <blockquote>“A commercial sample can cost us around $200 to prepare and send. Beyond the possibility of a sale, very little value comes back from that investment.”</blockquote>
+          <cite><b>Juan Sebastian Paez Izquierdo</b>Coffee Cooperative, ANEI Colombia</cite>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- AGENT -->
+  <section id="agent">
+    <div class="wrap">
+      <div class="head">
+        <svg class="agent-mark" viewBox="0 0 80 76" role="img" aria-label="Agent Coffee logo: the caffeine molecule drawn with coffee beans"><use href="#ac-logo" width="80" height="76"/></svg>
+        <span class="chip solid">Introducing Agent Coffee</span>
+        <h2>Every coffee producer needs an agent.</h2>
+        <p>Agent Coffee works for you. Every sample you send gets a living digital profile that shows buyers who you are and what your coffee can do, and brings their feedback straight back to you.</p>
+        <div class="ctas">
+          <a class="btn primary" href="#demo">See it working
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+          <a class="btn ghost" href="#contact">Join the pilot</a>
+        </div>
+      </div>
+    <div class="stage" aria-label="A Smart Sample label linking to a live coffee record">
+      <div class="stage-grid">
+        <article class="label" aria-label="Smart Sample label">
+          <div class="scanline" aria-hidden="true"></div>
+          <div class="label-top">
+            <div>
+              <div class="label-kicker">Smart Sample · Green</div>
+              <h3>Kivu Highlands Coffee Cooperative</h3>
+              <div class="origin">Rwanda · Western Province · Lake Kivu</div>
+            </div>
+            <div class="score"><b class="mono">87.5</b><span>Cup score</span></div>
+          </div>
+          <div class="label-body">
+            <dl class="fields">
+              <div><dt>Lot</dt><dd class="mono">KH-26-014</dd></div>
+              <div><dt>Variety</dt><dd>Red Bourbon</dd></div>
+              <div><dt>Process</dt><dd>Fully washed</dd></div>
+              <div><dt>Altitude</dt><dd class="mono">1,850 masl</dd></div>
+              <div><dt>Harvest</dt><dd>May 2026</dd></div>
+              <div><dt>Volume</dt><dd class="mono">40 × 60 kg</dd></div>
+            </dl>
+            <div class="qr" aria-hidden="true"><svg id="qr" viewBox="0 0 25 25" shape-rendering="crispEdges"></svg></div>
+          </div>
+          <div class="label-foot"><span>Sample 300 g</span><span>Scan for full record</span></div>
+        </article>
+
+        <div class="connector" aria-hidden="true"><svg viewBox="0 0 90 24"><path d="M2 12H82"/><path d="M76 6l7 6-7 6" style="stroke-dasharray:none;animation:none"/></svg></div>
+
+        <article class="record" aria-label="Live coffee record">
+          <div class="record-head">
+            <div class="t"><span class="mark" style="width:26px;height:26px"><svg viewBox="0 0 80 76" aria-hidden="true"><use href="#ac-logo" width="80" height="76"/></svg></span>Lot KH-26-014</div>
+            <span class="live"><i></i>Live record</span>
+          </div>
+          <dl class="rows">
+            <div class="row"><dt>Availability</dt><dd>38 of 40 bags<div class="bar"><i></i></div></dd></div>
+            <div class="row"><dt>Certifications</dt><dd><div class="tags"><span class="tag">Fairtrade</span><span class="tag">Organic</span><span class="tag">EUDR geo-mapped</span></div></dd></div>
+            <div class="row"><dt>Cupping</dt><dd><div class="tags"><span class="tag q">87.5 producer</span><span class="tag q">87.25 buyer</span><span class="tag q">86.75 buyer</span></div></dd></div>
+            <div class="row"><dt>Buyer feedback</dt><dd class="quote-sm">“Red apple, black tea, clean finish.” <b>Importer, Hamburg</b></dd></div>
+            <div class="row"><dt>Market activity</dt><dd class="quote-sm"><b>6</b> samples sent · <b>3</b> evaluations · <b>1</b> offer request</dd></div>
+          </dl>
+        </article>
+      </div>
+      <p class="stage-note">Illustrative demo data. Every sample carries a code that opens a living record of the coffee and the people behind it.</p>
+    </div>
+    </div>
+  </section>
+
+  <!-- JOURNEY -->
+  <section id="journey">
+    <div class="wrap">
+      <div class="head">
+        <span class="chip">The sample journey</span>
+        <h2>From cherry to cup, one record follows your coffee</h2>
+        <p>Every step you take already produces information. Agent Coffee captures it once and carries it forward, so your sample arrives with its full story.</p>
+      </div>
+      <div class="journey">
+        <div class="j-media" aria-hidden="true">
+          <img class="on" src="farmer-bucket.jpg" alt="" data-i="0">
+          <img src="drying-beds.jpg" alt="" data-i="1" loading="lazy">
+          <img src="green-beans.jpg" alt="" data-i="2" loading="lazy">
+          <img src="cupping.jpg" alt="" data-i="3" loading="lazy">
+          <img src="sacks.jpg" alt="" data-i="4" loading="lazy">
+          <div class="j-card"><div><b>Lot KH-26-014</b><span id="jstage">Step 1 of 5 · Harvest</span></div><div class="j-fields" id="jfields"></div></div>
+        </div>
+        <ol class="j-steps" style="margin:0;padding:0;list-style:none">
+          <li class="j-step on" data-f="Intake,Harvest month,Altitude">
+            <img src="farmer-bucket.jpg" alt="Farmer holding a bucket of ripe coffee cherries" loading="lazy">
+            <span class="n">01 · HARVEST</span><h3>Cherries arrive at the station</h3>
+            <p>Farmers deliver ripe cherry to the washing station. Intake is logged by voice on WhatsApp at handoff.</p>
+            <div class="tags"><span class="tag">Farmer intake</span><span class="tag">Harvest month</span><span class="tag">Altitude</span></div>
+          </li>
+          <li class="j-step" data-f="Process,Drying days">
+            <img src="drying-beds.jpg" alt="Coffee drying on raised wooden beds" loading="lazy">
+            <span class="n">02 · PROCESSING</span><h3>Washed, natural or honey</h3>
+            <p>The coffee is processed and dried on raised beds for two to three weeks. Method and conditions join the record.</p>
+            <div class="tags"><span class="tag">Process</span><span class="tag">Drying days</span><span class="tag">Station</span></div>
+          </li>
+          <li class="j-step" data-f="Lot ID,Volume,Certs">
+            <img src="green-beans.jpg" alt="Green coffee beans" loading="lazy">
+            <span class="n">03 · SMART SAMPLE</span><h3>A sample prepared to one standard</h3>
+            <p>The harvest is graded into lots. Each 300 g sample is prepared to the common standard and gets a Smart Sample label and code.</p>
+            <div class="tags"><span class="tag">Lot ID</span><span class="tag">Grade</span><span class="tag">Volume</span><span class="tag">Certifications</span></div>
+          </li>
+          <li class="j-step" data-f="Buyer score,Notes,Interest">
+            <img src="cupping.jpg" alt="Cupper evaluating coffee" loading="lazy">
+            <span class="n">04 · EVALUATION</span><h3>Cupped, scored, answered</h3>
+            <p>Buyers scan the code, cup the coffee and record their score. Feedback flows straight back to the producer.</p>
+            <div class="tags"><span class="tag">Buyer score</span><span class="tag">Flavour notes</span><span class="tag">Interest</span></div>
+          </li>
+          <li class="j-step" data-f="Contract,Shipment,Outcome">
+            <img src="sacks.jpg" alt="Jute sacks of export coffee" loading="lazy">
+            <span class="n">05 · TRADE</span><h3>Sold, shipped, remembered</h3>
+            <p>Contracts, arrival quality and claims stay attached to the lot, building track record for the next harvest.</p>
+            <div class="tags"><span class="tag">Contract</span><span class="tag">Shipment</span><span class="tag">Arrival quality</span></div>
+          </li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRODUCT -->
+  <section id="product">
+    <div class="wrap">
+      <div class="head">
+        <span class="chip">Smart Sample</span>
+        <h2>Smart Sample connects coffee, information and feedback</h2>
+        <p>Information is added once, stays connected to the coffee, and grows through each market interaction.</p>
+      </div>
+      <div class="pillars3">
+        <div><h4>A living digital coffee profile</h4><p>Your coffees and capabilities, discoverable by buyers around the world.</p></div>
+        <div><h4>A consistent sample protocol</h4><p>Practical training, so you get the most out of your samples and your data.</p></div>
+        <div><h4>A connected sample journey</h4><p>A direct relationship with your buyers, with live information from your origin.</p></div>
+      </div>
+
+      <div class="profile">
+        <figure class="phys"><img src="green-beans.jpg" alt="Green coffee beans" loading="lazy"><figcaption><small>PHYSICAL</small>A sample leaves origin</figcaption></figure>
+        <div class="connector" aria-hidden="true"><svg viewBox="0 0 64 24"><path d="M2 12H56"/><path d="M50 6l7 6-7 6" style="stroke-dasharray:none;animation:none"/></svg></div>
+        <div class="digital">
+          <div class="digital-h"><b>Digital profile</b><small>COLOMBIA · ORGANIC LOT</small></div>
+          <ol class="layers7" style="margin:0;padding:0;list-style:none">
+            <li><span>01</span>Supplier and origin</li>
+            <li><span>02</span>Coffee variety and processing</li>
+            <li><span>03</span>Production and quality information</li>
+            <li><span>04</span>Certifications and documents</li>
+            <li><span>05</span>Images and relevant records</li>
+            <li class="grow"><span>06</span>Buyer evaluations and questions</li>
+            <li class="grow"><span>07</span>Interest, feedback and outcomes</li>
+            <li class="grow" style="color:var(--leaf)"><span>+</span>Grows with every interaction</li>
+          </ol>
+          <p class="digital-f">The first five come from you. The rest are written by the market, and flow back to you.</p>
+        </div>
+      </div>
+
+      <h3 class="sub-h">The more you use it, the more it knows</h3>
+      <p class="sub-p">Behind each sample is your history and a wider network of knowledge. Agent Coffee connects buyer evaluations across markets, builds on them over time, and brings in expert knowledge to give you useful insights.</p>
+
+      <div class="layers">
+        <div class="stack">
+          <div class="layer">
+            <div><h3>Your history and your coffee</h3><div class="sub">Captured by voice, documents and photos</div></div>
+            <div class="tags"><span class="tag">Coffee and farm data</span><span class="tag">Production and processing</span><span class="tag">Certifications</span><span class="tag">Documents</span><span class="tag">Images</span></div>
+          </div>
+          <div class="swap" aria-hidden="true">↕</div>
+          <div class="layer core">
+            <div><h3>The sample workflow</h3><div class="sub">Where market interaction happens</div></div>
+            <div class="tags"><span class="tag">Samples</span><span class="tag">Evaluations</span><span class="tag">Buyer interest</span><span class="tag">Commercial outcomes</span></div>
+          </div>
+          <div class="swap" aria-hidden="true">↕</div>
+          <div class="layer">
+            <div><h3>Wider knowledge</h3><div class="sub">Partner and public sources</div></div>
+            <div class="tags"><span class="tag">Market</span><span class="tag">Climate</span><span class="tag">Geospatial</span><span class="tag">Certification</span><span class="tag">Sustainability</span><span class="tag">Production</span></div>
+          </div>
+        </div>
+        <aside class="agent">
+          <h3>Insight that works for you</h3>
+          <ul>
+            <li>Identify opportunities and act</li><li>Build understanding across origins</li><li>Turn insight into training</li><li>Spot risks early</li><li>You stay in control of your data</li>
+          </ul>
+        </aside>
+      </div>
+      <div class="adv">
+        <div><h4>Coffee performance</h4><p>See how your coffee's characteristics connect to scores and outcomes over time.</p></div>
+        <div><h4>Buyer response</h4><p>Learn which of your coffees attract interest, which do not, and why.</p></div>
+        <div><h4>Better decisions</h4><p>Bring evidence into your quality, positioning, training and market choices.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DEMO -->
+  <section id="demo">
+    <div class="wrap">
+      <div class="head">
+        <span class="chip">Product demo</span>
+        <h2>See it working</h2>
+        <p>Recorded in the Agent Coffee prototype: your profile, a single coffee, your insights, and how buyers leave feedback.</p>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="Product demo">
+        <button class="tab" role="tab" id="t-gprofile" aria-controls="p-gprofile" aria-selected="true" data-dur="21100"><span class="n">01</span>Supplier profile</button>
+        <button class="tab" role="tab" id="t-gcoffee" aria-controls="p-gcoffee" aria-selected="false" tabindex="-1" data-dur="22600"><span class="n">02</span>Coffee profile</button>
+        <button class="tab" role="tab" id="t-ginsights" aria-controls="p-ginsights" aria-selected="false" tabindex="-1" data-dur="27900"><span class="n">03</span>Insights</button>
+        <button class="tab" role="tab" id="t-gbuyer" aria-controls="p-gbuyer" aria-selected="false" tabindex="-1" data-dur="24500"><span class="n">04</span>Buyer feedback</button>
+        <button class="tab" role="tab" id="t-capture" aria-controls="p-capture" aria-selected="false" tabindex="-1" data-dur="8000"><span class="n">05</span>WhatsApp capture</button>
+      </div>
+      <div class="demo-progress" aria-hidden="true"><i id="prog"></i></div>
+
+      <div class="demo-stage">
+      <figure class="gifp" role="tabpanel" id="p-gprofile" aria-labelledby="t-gprofile">
+        <div class="gif-shell"><img src="supplier-profile.gif" data-src="supplier-profile.gif" width="1280" height="840" alt="Your profile, your track record"></div>
+        <figcaption><span class="eyebrow">Walkthrough 01</span><h3>Your profile, your track record</h3><p>Capabilities, certifications, every harvest and buyer reviews in one place that buyers can find and read without an introduction.</p></figcaption>
+      </figure>
+      <figure class="gifp" role="tabpanel" id="p-gcoffee" aria-labelledby="t-gcoffee" hidden>
+        <div class="gif-shell"><img data-src="coffee-profile.gif" width="1280" height="840" alt="Every lot gets its own page"></div>
+        <figcaption><span class="eyebrow">Walkthrough 02</span><h3>Every lot gets its own page</h3><p>Sample information, cost of production against farmer income, buyer reviews, and a sample label generated straight from the record.</p></figcaption>
+      </figure>
+      <figure class="gifp" role="tabpanel" id="p-ginsights" aria-labelledby="t-ginsights" hidden>
+        <div class="gif-shell"><img data-src="insights.gif" width="1280" height="840" alt="Weather, market and demand in one view"></div>
+        <figcaption><span class="eyebrow">Walkthrough 03</span><h3>Weather, market and demand in one view</h3><p>See where your price sits, read this season's rainfall against the ten-year average, and learn what buyers are searching for.</p></figcaption>
+      </figure>
+      <figure class="gifp" role="tabpanel" id="p-gbuyer" aria-labelledby="t-gbuyer" hidden>
+        <div class="gif-shell"><img data-src="buyer-feedback.gif" width="1280" height="840" alt="Feedback that finally comes back"></div>
+        <figcaption><span class="eyebrow">Walkthrough 04</span><h3>Feedback that finally comes back</h3><p>A buyer opens your coffee, cups it, scores it and writes what they found. You see it the moment they post.</p></figcaption>
+      </figure>
+      <div class="demo-frame" role="tabpanel" id="p-capture" aria-labelledby="t-capture" hidden>
+        <div class="demo-bar"><div class="lights" aria-hidden="true"><i></i><i></i><i></i></div><div class="url" id="url">WhatsApp · Agent Coffee</div><div style="width:48px" aria-hidden="true"></div></div>
+
+        <!-- capture -->
+        <div class="panel">
+          <div class="screen">
+            <div class="phone">
+              <div class="phone-top"><span class="mark"><svg viewBox="0 0 80 76" aria-hidden="true"><use href="#ac-logo" width="80" height="76"/></svg></span><div><b>Agent Coffee</b><span>Business account</span></div></div>
+              <div class="chat">
+                <div class="msg">What would you like to do today?
+                  <div class="opts"><div class="opt on">Create sample profile</div><div class="opt">Log cherry intake</div><div class="opt">Hear weather forecast</div></div>
+                  <span class="time">07:42</span></div>
+                <div class="msg">Tell me about the lot. You can speak.<span class="time">07:42</span></div>
+                <div class="msg me">
+                  <div class="voice"><span class="play"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 1l7 4-7 4z"/></svg></span><div class="wave" id="wave" aria-hidden="true"></div><span class="mono" style="font-size:11px;color:var(--muted)">0:38</span></div>
+                  <div class="transcript">“Washed Red Bourbon, 1,850 metres, forty bags of sixty kilos, harvested in May. Fairtrade and organic. We cupped it at 87.5.”</div>
+                  <span class="time">07:43</span></div>
+                <div class="msg">Here is the profile I created. Anything to change?
+                  <div class="lotcard">
+                    <div><span>Lot</span><b class="mono">KH-26-014</b></div>
+                    <div><span>Variety · Process</span><b>Red Bourbon · Washed</b></div>
+                    <div><span>Altitude</span><b class="mono">1,850 masl</b></div>
+                    <div><span>Volume</span><b class="mono">40 × 60 kg</b></div>
+                    <div><span>Certifications</span><b>Fairtrade, Organic</b></div>
+                    <div><span>Cup score</span><b class="sc">87.5</b></div>
+                  </div>
+                  <div class="opts"><div class="opt on">Publish and print label</div></div>
+                  <span class="time">07:43</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="explain">
+            <span class="eyebrow">For producers</span>
+            <h3>Producers speak. Agent Coffee structures.</h3>
+            <p>Station managers log lots on WhatsApp, the app they already use every day. No install, no forms.</p>
+            <ul>
+              <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg>Voice notes become structured lot records</li>
+              <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg>A printable label and QR code for the physical sample</li>
+              <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg>Spoken weather forecasts and everyday tasks on one menu</li>
+            </ul>
+          </div>
+        </div>
+
+      </div>
+      </div>
+      <p class="demo-note">Prototype recordings with illustrative data. Live walkthroughs available on request.</p>
+    </div>
+  </section>
+
+  <!-- INSIGHTS -->
+  <section id="insights">
+    <div class="wrap">
+      <div class="head">
+        <span class="chip"><span class="dot"></span>AI insights for producers</span>
+        <h2>The power of AI, in its simplest form, for the people who grow coffee</h2>
+        <p>Climate change and volatile markets hit producers first. Agent Coffee turns weather, market and quality data into short spoken insights on WhatsApp, each with one clear next step.</p>
+      </div>
+
+      <div class="ins">
+        <div class="ins-list" role="tablist" aria-label="Insight types">
+          <button class="ins-item" role="tab" id="i-weather" aria-controls="c-weather" aria-selected="true"><i class="bar2"></i>
+            <span class="it"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17a4.5 4.5 0 1 1 1.2-8.8A6 6 0 0 1 19.5 11 3.5 3.5 0 0 1 18 17.9H7z"/><path d="M9 20.5l-.8 1.5M13 20.5l-.8 1.5M17 20.5l-.8 1.5"/></svg>Weather and climate</span>
+            <span class="id"><p>Forecasts for each farm's location, spoken in the producer's language, with the one action that protects the harvest.</p></span></button>
+          <button class="ins-item" role="tab" id="i-demand" aria-controls="c-demand" aria-selected="false" tabindex="-1"><i class="bar2"></i>
+            <span class="it"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Market demand</span>
+            <span class="id"><p>What buyers are searching for, by origin, process and score, so producers know where their coffee fits right now.</p></span></button>
+          <button class="ins-item" role="tab" id="i-price" aria-controls="c-price" aria-selected="false" tabindex="-1"><i class="bar2"></i>
+            <span class="it"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>Pricing</span>
+            <span class="id"><p>Comparable sales, cost of production and benchmarks, so every price rests on evidence.</p></span></button>
+          <button class="ins-item" role="tab" id="i-quality" aria-controls="c-quality" aria-selected="false" tabindex="-1"><i class="bar2"></i>
+            <span class="it"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>Quality</span>
+            <span class="id"><p>Patterns across processing and cupping scores, so each harvest improves on the last.</p></span></button>
+        </div>
+
+        <div>
+          <div class="ins-stage">
+            <!-- weather -->
+            <article class="ins-card" id="c-weather" role="tabpanel" aria-labelledby="i-weather">
+              <div class="ic-head"><span class="mark"><svg viewBox="0 0 80 76" aria-hidden="true"><use href="#ac-logo" width="80" height="76"/></svg></span><div><b>Agent Coffee</b><span>Kivu Highlands station · 06:30</span></div><span class="kind">Weather</span></div>
+              <div class="ic-body">
+                <p class="ic-msg"><b>Heavy rain from Thursday to Saturday, about 42 mm.</b> Cover the drying beds by Wednesday evening and hold new cherry off the beds.</p>
+                <div class="ic-voice"><span class="play"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 1l7 4-7 4z"/></svg></span><div class="wave" aria-hidden="true"></div><small>Kinyarwanda · 0:24</small></div>
+                <div class="ic-chart"><div class="cap"><span>Rainfall next 7 days</span><span>mm</span></div>
+                  <svg viewBox="0 0 280 136" role="img" aria-label="Rainfall forecast: Monday 2, Tuesday 0, Wednesday 4, Thursday 18, Friday 14, Saturday 10, Sunday 3 millimetres">
+                    <line x1="6" y1="110" x2="274" y2="110" stroke="var(--line)"/>
+                    <rect x="12" y="100" width="28" height="10" rx="4" fill="var(--panel-2)"/>
+                    <rect x="52" y="109" width="28" height="1" fill="var(--panel-2)"/>
+                    <rect x="92" y="90" width="28" height="20" rx="4" fill="var(--panel-2)"/>
+                    <rect x="132" y="20" width="28" height="90" rx="4" fill="var(--leaf)"/>
+                    <rect x="172" y="40" width="28" height="70" rx="4" fill="var(--leaf)"/>
+                    <rect x="212" y="60" width="28" height="50" rx="4" fill="var(--leaf)"/>
+                    <rect x="252" y="95" width="28" height="15" rx="4" fill="var(--panel-2)" transform="translate(-6 0)"/>
+                    <text x="146" y="14" text-anchor="middle" class="hl">18</text><text x="186" y="34" text-anchor="middle" class="hl">14</text><text x="226" y="54" text-anchor="middle" class="hl">10</text>
+                    <text x="26" y="126" text-anchor="middle">M</text><text x="66" y="126" text-anchor="middle">T</text><text x="106" y="126" text-anchor="middle">W</text><text x="146" y="126" text-anchor="middle" class="hl">T</text><text x="186" y="126" text-anchor="middle" class="hl">F</text><text x="226" y="126" text-anchor="middle" class="hl">S</text><text x="260" y="126" text-anchor="middle">S</text>
+                  </svg></div>
+                <div class="ic-acts"><span>Remind me Wednesday</span><span>Share with members</span></div>
+              </div>
+            </article>
+            <!-- demand -->
+            <article class="ins-card" id="c-demand" role="tabpanel" aria-labelledby="i-demand" hidden>
+              <div class="ic-head"><span class="mark"><svg viewBox="0 0 80 76" aria-hidden="true"><use href="#ac-logo" width="80" height="76"/></svg></span><div><b>Agent Coffee</b><span>Weekly market brief · Monday</span></div><span class="kind">Demand</span></div>
+              <div class="ic-body">
+                <p class="ic-msg"><b>Buyer searches for washed Rwandan coffee scoring 86+ are up 75% over the last four weeks.</b> Five importers in Germany and Japan are looking now. Lot KH-26-014 is a strong fit.</p>
+                <div class="ic-voice"><span class="play"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 1l7 4-7 4z"/></svg></span><div class="wave" aria-hidden="true"></div><small>Kinyarwanda · 0:31</small></div>
+                <div class="ic-chart"><div class="cap"><span>Weekly buyer searches matching your coffee</span><span>8 wks</span></div>
+                  <svg viewBox="0 0 280 136" role="img" aria-label="Weekly buyer searches rising from 12 to 31 over eight weeks">
+                    <line x1="6" y1="110" x2="274" y2="110" stroke="var(--line)"/><line x1="6" y1="52.9" x2="274" y2="52.9" stroke="var(--line)" stroke-dasharray="2 4"/>
+                    <text x="6" y="48.9">20</text>
+                    <path d="M14 75.7 L50 70 L86 72.9 L122 61.4 L158 55.7 L194 47.1 L230 35.7 L266 21.4 L266 110 L14 110 Z" fill="var(--leaf-soft)"/>
+                    <path d="M14 75.7 L50 70 L86 72.9 L122 61.4 L158 55.7 L194 47.1 L230 35.7 L266 21.4" fill="none" stroke="var(--leaf)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+                    <circle cx="266" cy="21.4" r="4.5" fill="var(--leaf)" stroke="var(--bg)" stroke-width="2"/>
+                    <text x="258" y="12" text-anchor="end" class="hl">31 this week</text>
+                    <text x="14" y="126">8 wks ago</text><text x="266" y="126" text-anchor="end">Now</text>
+                  </svg></div>
+                <div class="ic-acts"><span>Send my best lot</span><span>Who is looking?</span></div>
+              </div>
+            </article>
+            <!-- price -->
+            <article class="ins-card" id="c-price" role="tabpanel" aria-labelledby="i-price" hidden>
+              <div class="ic-head"><span class="mark"><svg viewBox="0 0 80 76" aria-hidden="true"><use href="#ac-logo" width="80" height="76"/></svg></span><div><b>Agent Coffee</b><span>Pricing check · Lot KH-26-014</span></div><span class="kind">Pricing</span></div>
+              <div class="ic-body">
+                <p class="ic-msg"><b>Similar lots scoring 87 to 88 sold for $7.20 to $8.10 per kg FOB this season.</b> Your cost of production is $4.85. An ask of $7.60 sits inside the range.</p>
+                <div class="ic-voice"><span class="play"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 1l7 4-7 4z"/></svg></span><div class="wave" aria-hidden="true"></div><small>Kinyarwanda · 0:27</small></div>
+                <div class="ic-chart"><div class="cap"><span>Price per kg, FOB (USD)</span><span>This season</span></div>
+                  <svg viewBox="0 0 280 120" role="img" aria-label="Cost of production 4.85, comparable sales 7.20 to 8.10, suggested ask 7.60 dollars per kilogram">
+                    <line x1="10" y1="62" x2="270" y2="62" stroke="var(--line)" stroke-width="6" stroke-linecap="round"/>
+                    <rect x="148.7" y="56" width="39" height="12" rx="6" fill="var(--leaf)" opacity=".28"/>
+                    <line x1="46.8" y1="48" x2="46.8" y2="76" stroke="var(--ink-2)" stroke-width="1.5" stroke-dasharray="3 3"/>
+                    <circle cx="166" cy="62" r="7" fill="var(--leaf)" stroke="var(--bg)" stroke-width="2.5"/>
+                    <text x="46.8" y="40" text-anchor="middle">Cost $4.85</text>
+                    <text x="168" y="40" text-anchor="middle" class="hl">Ask $7.60</text>
+                    <text x="168" y="90" text-anchor="middle">Sold $7.20–8.10</text>
+                    <text x="10" y="112" text-anchor="start">$4</text><text x="96.7" y="112" text-anchor="middle">$6</text><text x="183.3" y="112" text-anchor="middle">$8</text><text x="270" y="112" text-anchor="end">$10</text>
+                  </svg></div>
+                <div class="ic-acts"><span>Set price $7.60</span><span>Explain this</span></div>
+              </div>
+            </article>
+            <!-- quality -->
+            <article class="ins-card" id="c-quality" role="tabpanel" aria-labelledby="i-quality" hidden>
+              <div class="ic-head"><span class="mark"><svg viewBox="0 0 80 76" aria-hidden="true"><use href="#ac-logo" width="80" height="76"/></svg></span><div><b>Agent Coffee</b><span>Season review · 14 lots</span></div><span class="kind">Quality</span></div>
+              <div class="ic-body">
+                <p class="ic-msg"><b>Lots dried for 18 days or more scored 1.2 points higher this season.</b> Extend drying on lot KH-26-016 before it goes to cupping.</p>
+                <div class="ic-voice"><span class="play"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 1l7 4-7 4z"/></svg></span><div class="wave" aria-hidden="true"></div><small>Kinyarwanda · 0:22</small></div>
+                <div class="ic-chart"><div class="cap"><span>Average cup score by drying time</span><span>14 lots</span></div>
+                  <svg viewBox="0 0 280 124" role="img" aria-label="Average cup score 85.6 for lots dried under 18 days and 86.8 for 18 days or more">
+                    <line x1="96" y1="98" x2="270" y2="98" stroke="var(--line)"/>
+                    <line x1="96" y1="34" x2="270" y2="34" stroke="var(--line)" stroke-dasharray="2 4"/><line x1="96" y1="68" x2="270" y2="68" stroke="var(--line)" stroke-dasharray="2 4"/>
+                    <text x="0" y="38">Under 18 days</text><text x="0" y="72">18+ days</text>
+                    <line x1="96" y1="34" x2="166.2" y2="34" stroke="var(--panel-2)" stroke-width="2"/>
+                    <circle cx="166.2" cy="34" r="6" fill="var(--panel-2)" stroke="var(--muted)" stroke-width="1.5"/>
+                    <line x1="96" y1="68" x2="218.4" y2="68" stroke="var(--ochre)" stroke-width="2" opacity=".5"/>
+                    <circle cx="218.4" cy="68" r="6" fill="var(--ochre)"/>
+                    <text x="178" y="38">85.6</text><text x="230" y="72" class="hl" style="fill:var(--ochre)">86.8</text>
+                    <text x="96" y="114" text-anchor="middle">84</text><text x="183" y="114" text-anchor="middle">86</text><text x="270" y="114" text-anchor="end">88</text>
+                  </svg></div>
+                <div class="ic-acts"><span>Plan drying for KH-26-016</span><span>Find training</span></div>
+              </div>
+            </article>
+          </div>
+          <p class="ins-note">Illustrative insights for a demo cooperative.</p>
+        </div>
+      </div>
+
+      <div class="ins-props">
+        <div><h4>Voice first</h4><p>Insights are spoken in local languages, so literacy and screen time are never the barrier.</p></div>
+        <div><h4>Where producers already are</h4><p>Delivered on WhatsApp. No new app, no training needed, light on data.</p></div>
+        <div><h4>One clear action</h4><p>Every insight ends with a single next step a station manager can take today.</p></div>
+        <div><h4>Suppliers in control</h4><p>Suppliers decide how their information is shared and used, and benefit from the knowledge it creates.</p></div>
+      </div>
+
+      <figure class="manifesto" style="margin-block:16px 0;margin-inline:0">
+        <img src="picker.jpg" alt="Coffee picker harvesting ripe cherries" loading="lazy">
+        <div>
+          <h3>Intelligence that once sat with traders, now in a producer's pocket.</h3>
+          <p>We are taking AI to the grassroots, so the people who carry the risk of a changing climate and a volatile market get the same foresight as the people who buy from them.</p>
+        </div>
+      </figure>
+    </div>
+  </section>
+
+  <!-- TWO SIDES -->
+  <section id="sides" style="padding-top:0">
+    <div class="wrap">
+      <div class="head">
+        <span class="chip">What changes for you</span>
+        <h2>A sample that finally talks back</h2>
+        <p>Today your sample goes one way. With Agent Coffee, information flows both ways, and buyers have every reason to answer.</p>
+      </div>
+      <div class="xchg" id="xchg" data-mode="today">
+        <div class="x-top">
+          <p class="x-sum" id="xSum">Today, a one-way exchange. Information and evaluations stay scattered.</p>
+          <div class="x-toggle" aria-label="Compare"><button type="button" data-m="today" aria-pressed="true">Today</button><button type="button" data-m="with" aria-pressed="false">With Agent Coffee</button></div>
+        </div>
+        <div class="x-row">
+          <div class="x-node">Supplier</div>
+          <div class="x-mid">
+            <div class="x-lane fwd"><span class="x-cap" id="xFwd">Coffee + limited information</span><span class="x-line"><i></i><i></i><i></i></span></div>
+            <div class="x-sample" id="xSample">Sample</div>
+            <div class="x-lane back"><span class="x-line"><i></i><i></i><i></i></span><span class="x-cap" id="xBack">Feedback rarely returns</span></div>
+          </div>
+          <div class="x-node">Buyer</div>
+        </div>
+        <div class="x-out">
+          <div><b>For you</b><span id="xS">Value created, then lost in the exchange.</span></div>
+          <div><b>For your buyers</b><span id="xB">Chasing details by email, sample by sample.</span></div>
+        </div>
+      </div>
+      <div class="sides">
+        <article class="side-card">
+          <div class="who"><h3>For you</h3><span>Cooperatives, estates, mills, exporters</span></div>
+          <div class="job"><b>What you need</b>Present your coffee to the right buyers, understand how the market responds, and use that to improve your chance of a sale.</div>
+          <ul class="checks">
+            <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg>Prepare and present coffees professionally with less effort</li>
+            <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg>Share information once instead of assembling it again for each buyer</li>
+            <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg>Learn why coffees progress, get repriced or get rejected</li>
+          </ul>
+          <p class="outcome"><b>Greater visibility, useful feedback and learning.</b></p>
+        </article>
+        <article class="side-card">
+          <div class="who"><h3>For your buyers</h3><span>Importers, roasters, traders</span></div>
+          <div class="job"><b>Why they will engage</b>They need to find the right coffees and suppliers, assess them quickly, and buy with confidence. Your profile gives them all of it.</div>
+          <ul class="checks">
+            <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg>Understand the coffee, supplier and offer at a glance</li>
+            <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg>Evaluate and compare samples efficiently</li>
+            <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg>Follow up directly with the people who grew it</li>
+          </ul>
+          <p class="outcome"><b>Better information, easier evaluation and follow-up.</b></p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact" style="padding-top:0;padding-bottom:0">
+    <div class="wrap">
+      <div class="cta">
+        <h2>Every coffee producer needs an agent. Let us be yours.</h2>
+        <p>We are onboarding the first producer organisations now, together with partners from the Ethos network.</p>
+        <div class="aud">
+          <div><b>Producer organisations</b><span>Join the first cohort and put your coffees in front of buyers.</span></div>
+          <div><b>Cooperatives and exporters</b><span>Bring your lots, samples and members onto one living profile.</span></div>
+          <div><b>Partners and networks</b><span>Bring your supplier groups into the pilot with us.</span></div>
+        </div>
+        <div class="mail"><code id="email">hello@agentcoffee.co</code><button type="button" id="copy">Copy email</button></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+
+<footer>
+  <div class="wrap foot">
+    <a class="brand" href="#top"><span class="mark"><svg viewBox="0 0 80 76" aria-hidden="true"><use href="#ac-logo" width="80" height="76"/></svg></span>agent coffee</a>
+    <nav aria-label="Footer"><a href="#story">Story</a><a href="#problem">Challenge</a><a href="#agent">Product</a><a href="#demo">Demo</a><a href="#insights">Insights</a><a href="#contact">Join the pilot</a></nav>
+    <span>© 2026 Agent Coffee · Housed within Ethos Agriculture · Photography via Unsplash</span>
+  </div>
+</footer>
+
+<script>window.__PTS=[-542,-712,0,-542,-679,0,-523,-713,0,-504,-742,0,-504,-712,0,-485,-739,0,-485,-710,0,-485,-682,0,-466,-735,0,-466,-708,0,-466,-680,0,-447,-731,0,-447,-704,0,-447,-677,0,-447,1702,0,-428,-725,0,-428,-699,0,-428,-674,0,-428,1476,0,-409,-719,0,-409,-694,0,-409,-669,0,-409,-644,0,-390,-712,0,-390,-688,0,-390,-663,0,-390,-639,0,-390,1464,0,-390,1757,0,-371,-728,0,-371,-704,0,-371,-680,0,-371,-657,0,-371,-633,0,-371,-609,0,-371,-585,0,-371,1416,0,-371,1440,0,-371,1464,0,-371,1487,0,-371,1749,0,-352,-719,0,-352,-696,0,-352,-672,0,-352,-649,0,-352,-626,0,-352,-603,0,-352,-579,0,-352,1397,0,-352,1420,0,-352,1444,0,-352,1467,0,-352,1490,0,-333,-709,0,-333,-686,0,-333,-663,0,-333,-641,0,-333,-618,0,-333,-595,0,-333,-572,0,-333,-550,0,-333,200,0,-333,223,0,-333,246,0,-333,269,0,-333,1178,0,-333,1201,0,-333,1223,0,-333,1360,0,-333,1383,0,-333,1405,0,-333,1428,0,-333,1451,0,-333,1473,0,-333,1496,0,-314,-698,0,-314,-676,0,-314,-654,0,-314,-631,0,-314,-609,0,-314,-587,0,-314,-565,0,-314,-542,0,-314,-520,0,-314,192,0,-314,215,0,-314,237,0,-314,259,0,-314,281,0,-314,1172,0,-314,1194,0,-314,1216,0,-314,1238,0,-314,1261,0,-314,1283,0,-314,1305,0,-314,1328,0,-314,1350,0,-314,1372,0,-314,1394,0,-314,1417,0,-314,1439,0,-314,1461,0,-314,1483,0,-314,1506,0,-314,1528,0,-295,-708,0,-295,-687,0,-295,-665,0,-295,-643,0,-295,-621,0,-295,-599,0,-295,-578,0,-295,-556,1,-295,-534,1,-295,-512,1,-295,187,0,-295,208,0,-295,230,0,-295,252,0,-295,274,0,-295,296,0,-295,1169,0,-295,1191,0,-295,1213,0,-295,1234,0,-295,1256,0,-295,1278,0,-295,1300,0,-295,1322,0,-295,1344,0,-295,1365,0,-295,1387,0,-295,1409,0,-295,1431,0,-295,1453,0,-295,1475,0,-295,1496,0,-295,1518,0,-276,-696,0,-276,-674,0,-276,-653,0,-276,-632,0,-276,-610,0,-276,-589,0,-276,-567,0,-276,-546,1,-276,-524,1,-276,-503,1,-276,162,0,-276,183,0,-276,205,0,-276,226,0,-276,247,0,-276,269,0,-276,290,0,-276,312,0,-276,1148,0,-276,1169,0,-276,1191,0,-276,1212,0,-276,1234,0,-276,1255,0,-276,1277,0,-276,1298,0,-276,1319,0,-276,1341,0,-276,1362,0,-276,1384,0,-276,1405,0,-276,1427,0,-276,1448,0,-276,1470,0,-276,1491,0,-276,1512,0,-257,-704,0,-257,-682,0,-257,-661,0,-257,-640,0,-257,-619,0,-257,-598,0,-257,-577,0,-257,-556,1,-257,-535,1,-257,-514,1,-257,-493,1,-257,161,0,-257,182,0,-257,203,0,-257,224,0,-257,245,0,-257,266,0,-257,288,0,-257,309,0,-257,1152,0,-257,1173,0,-257,1194,0,-257,1215,0,-257,1236,0,-257,1257,0,-257,1279,0,-257,1300,0,-257,1321,0,-257,1342,0,-257,1363,0,-257,1384,0,-257,1405,0,-257,1426,0,-257,1447,0,-257,1468,0,-257,1489,0,-257,1510,0,-238,-689,0,-238,-668,0,-238,-647,0,-238,-627,0,-238,-606,1,-238,-585,1,-238,-564,1,-238,-544,1,-238,-523,1,-238,-502,1,-238,-481,1,-238,-461,1,-238,162,0,-238,183,0,-238,204,0,-238,225,0,-238,245,0,-238,266,0,-238,287,0,-238,308,0,-238,329,1,-238,349,1,-238,453,1,-238,474,1,-238,1138,0,-238,1159,0,-238,1180,0,-238,1201,0,-238,1221,0,-238,1242,0,-238,1263,0,-238,1284,0,-238,1305,0,-238,1325,0,-238,1346,0,-238,1367,0,-238,1388,0,-238,1408,0,-238,1429,0,-238,1450,0,-238,1471,0,-238,1491,0,-219,-694,0,-219,-674,1,-219,-653,1,-219,-633,1,-219,-612,1,-219,-592,1,-219,-571,1,-219,-551,1,-219,-530,1,-219,-510,1,-219,-489,1,-219,-469,1,-219,-448,1,-219,-428,1,-219,145,0,-219,166,0,-219,186,0,-219,207,0,-219,227,0,-219,248,0,-219,268,0,-219,289,0,-219,309,1,-219,330,1,-219,350,1,-219,453,1,-219,473,1,-219,1149,0,-219,1169,0,-219,1190,0,-219,1210,0,-219,1231,0,-219,1251,0,-219,1272,0,-219,1292,0,-219,1313,0,-219,1333,0,-219,1354,0,-219,1374,0,-219,1395,0,-219,1415,0,-219,1435,0,-219,1456,0,-219,1476,0,-219,1661,0,-200,-698,0,-200,-678,1,-200,-658,1,-200,-637,1,-200,-617,1,-200,-597,1,-200,-577,1,-200,-557,1,-200,-536,1,-200,-516,1,-200,-496,1,-200,-476,1,-200,-455,1,-200,-435,1,-200,-415,1,-200,131,0,-200,151,0,-200,171,0,-200,192,0,-200,212,0,-200,232,0,-200,252,0,-200,272,1,-200,293,1,-200,313,1,-200,333,1,-200,454,1,-200,475,1,-200,576,0,-200,1203,0,-200,1223,0,-200,1243,0,-200,1263,0,-200,1283,0,-200,1304,0,-200,1324,0,-200,1344,0,-200,1364,0,-200,1385,0,-200,1405,0,-200,1425,0,-200,1445,0,-200,1465,0,-181,-701,1,-181,-681,1,-181,-661,1,-181,-641,1,-181,-621,1,-181,-601,1,-181,-581,1,-181,-561,1,-181,-541,1,-181,-521,1,-181,-501,1,-181,-481,1,-181,-461,1,-181,-441,1,-181,-421,1,-181,-401,1,-181,119,0,-181,139,0,-181,159,0,-181,179,0,-181,199,0,-181,219,0,-181,239,0,-181,259,1,-181,279,1,-181,299,1,-181,319,1,-181,339,1,-181,359,1,-181,459,1,-181,479,1,-181,1238,0,-181,1258,0,-181,1278,0,-181,1298,0,-181,1318,0,-181,1338,0,-181,1358,0,-181,1378,0,-181,1398,0,-181,1418,0,-181,1438,0,-181,1458,0,-181,1778,0,-162,-722,1,-162,-702,1,-162,-682,1,-162,-662,1,-162,-643,1,-162,-623,1,-162,-603,1,-162,-583,1,-162,-563,1,-162,-544,1,-162,-524,1,-162,-504,1,-162,-484,1,-162,-464,1,-162,-445,1,-162,-425,1,-162,-405,1,-162,129,1,-162,149,1,-162,169,1,-162,188,1,-162,208,1,-162,228,1,-162,248,1,-162,268,1,-162,287,1,-162,307,1,-162,327,1,-162,347,1,-162,367,1,-162,386,1,-162,465,1,-162,485,1,-162,1237,0,-162,1257,0,-162,1277,0,-162,1296,0,-162,1316,0,-162,1336,0,-162,1356,0,-162,1376,0,-162,1415,0,-162,1435,0,-143,-761,1,-143,-741,1,-143,-722,1,-143,-702,1,-143,-682,1,-143,-663,1,-143,-643,1,-143,-624,1,-143,-604,1,-143,-584,1,-143,-565,1,-143,-545,1,-143,-526,1,-143,-506,1,-143,-486,1,-143,-467,1,-143,-447,1,-143,-427,1,-143,-408,1,-143,141,1,-143,161,1,-143,180,1,-143,200,1,-143,220,1,-143,239,1,-143,259,1,-143,278,1,-143,298,1,-143,318,1,-143,337,1,-143,357,1,-143,376,1,-143,396,1,-143,494,1,-143,1298,0,-143,1318,0,-143,1337,0,-143,1357,0,-143,1435,0,-124,-759,1,-124,-740,1,-124,-720,1,-124,-701,1,-124,-681,1,-124,-662,1,-124,-642,1,-124,-623,1,-124,-604,1,-124,-584,1,-124,-565,1,-124,-545,1,-124,-526,1,-124,-506,1,-124,-487,1,-124,-467,1,-124,-448,1,-124,-429,1,-124,-409,1,-124,-390,1,-124,136,1,-124,155,1,-124,175,1,-124,194,1,-124,213,1,-124,233,1,-124,252,1,-124,272,1,-124,291,1,-124,311,1,-124,330,1,-124,350,1,-124,369,1,-124,389,1,-124,1322,0,-124,1342,0,-124,1420,0,-105,-776,1,-105,-757,1,-105,-737,1,-105,-718,1,-105,-699,1,-105,-679,1,-105,-660,1,-105,-641,1,-105,-621,1,-105,-602,1,-105,-583,1,-105,-563,1,-105,-544,1,-105,-525,1,-105,-505,1,-105,-486,1,-105,-467,1,-105,-447,1,-105,-428,1,-105,-409,1,-105,-389,1,-105,-370,1,-105,152,1,-105,171,1,-105,190,1,-105,210,1,-105,229,1,-105,248,1,-105,268,1,-105,287,1,-105,306,1,-105,326,1,-105,345,1,-105,364,1,-105,384,1,-105,403,1,-105,1504,1,-105,1620,0,-86,-772,1,-86,-753,1,-86,-734,1,-86,-714,1,-86,-695,1,-86,-676,1,-86,-657,1,-86,-637,1,-86,-618,1,-86,-599,1,-86,-580,1,-86,-561,1,-86,-541,1,-86,-522,1,-86,-503,1,-86,-484,1,-86,-464,1,-86,-445,1,-86,-426,1,-86,-407,1,-86,-388,1,-86,-368,1,-86,150,1,-86,170,1,-86,189,1,-86,208,1,-86,227,1,-86,247,1,-86,266,1,-86,285,1,-86,304,1,-86,323,1,-86,343,1,-86,362,1,-86,381,1,-86,1169,0,-86,1188,1,-86,1207,1,-86,1227,1,-86,1265,1,-86,1419,1,-86,1476,1,-67,-786,1,-67,-767,1,-67,-748,1,-67,-729,1,-67,-710,1,-67,-690,1,-67,-671,1,-67,-652,1,-67,-633,1,-67,-614,1,-67,-595,1,-67,-576,1,-67,-557,1,-67,-537,1,-67,-518,1,-67,-499,1,-67,-480,1,-67,-461,1,-67,-442,1,-67,-423,1,-67,-403,1,-67,-384,1,-67,-365,1,-67,132,1,-67,151,1,-67,170,1,-67,190,1,-67,209,1,-67,228,1,-67,247,1,-67,266,1,-67,285,1,-67,304,1,-67,324,1,-67,343,1,-67,362,1,-67,381,1,-67,1070,1,-67,1108,1,-67,1395,1,-67,1414,1,-67,1433,1,-67,1452,1,-67,1471,1,-48,-799,1,-48,-780,1,-48,-761,1,-48,-742,1,-48,-723,1,-48,-704,1,-48,-685,1,-48,-666,1,-48,-646,1,-48,-627,1,-48,-608,1,-48,-589,1,-48,-570,1,-48,-551,1,-48,-532,1,-48,-513,1,-48,-494,1,-48,-475,1,-48,-456,1,-48,-437,1,-48,-418,1,-48,-399,1,-48,-380,1,-48,135,1,-48,154,1,-48,173,1,-48,192,1,-48,212,1,-48,231,1,-48,250,1,-48,269,1,-48,288,1,-48,307,1,-48,326,1,-48,345,1,-48,364,1,-48,383,1,-48,1050,1,-48,1203,1,-48,1375,1,-48,1394,1,-48,1413,1,-48,1432,1,-48,1451,1,-29,-792,1,-29,-773,1,-29,-754,1,-29,-735,1,-29,-716,1,-29,-697,1,-29,-678,1,-29,-659,1,-29,-640,1,-29,-620,1,-29,-601,1,-29,-582,1,-29,-563,1,-29,-544,1,-29,-525,1,-29,-506,1,-29,-487,1,-29,-468,1,-29,-449,1,-29,-430,1,-29,-411,0,-29,102,1,-29,121,1,-29,140,1,-29,160,1,-29,179,1,-29,198,1,-29,217,1,-29,236,1,-29,255,1,-29,274,1,-29,293,1,-29,312,1,-29,331,1,-29,350,1,-29,369,1,-29,388,1,-29,1016,1,-29,1035,1,-29,1054,1,-29,1111,1,-29,1130,1,-29,1149,1,-29,1282,1,-29,1339,1,-29,1377,1,-29,1396,1,-29,1415,1,-10,-802,1,-10,-783,1,-10,-764,1,-10,-745,1,-10,-726,1,-10,-707,1,-10,-688,1,-10,-669,1,-10,-650,1,-10,-631,1,-10,-612,1,-10,-593,1,-10,-574,1,-10,-555,1,-10,-536,1,-10,-517,1,-10,-498,1,-10,-479,1,-10,91,1,-10,110,1,-10,129,1,-10,148,1,-10,167,1,-10,186,1,-10,205,1,-10,224,1,-10,243,1,-10,262,1,-10,281,1,-10,300,1,-10,319,1,-10,338,1,-10,357,1,-10,376,1,-10,395,1,-10,414,0,-10,1022,1,-10,1098,1,-10,1117,1,-10,1136,1,-10,1155,1,-10,1307,1,-10,1326,1,9,-793,1,9,-774,1,9,-755,1,9,-736,1,9,-717,1,9,-698,1,9,-679,1,9,-660,1,9,-641,1,9,-622,1,9,-603,1,9,-584,1,9,-565,1,9,-546,1,9,-527,1,9,-508,1,9,100,1,9,119,1,9,138,1,9,157,1,9,176,1,9,195,1,9,214,1,9,233,1,9,252,1,9,271,1,9,290,1,9,309,1,9,328,1,9,347,1,9,366,1,9,385,1,9,404,1,9,423,0,9,993,1,9,1012,1,9,1031,0,9,1107,0,9,1126,1,9,1145,1,9,1164,1,9,1183,1,9,1221,1,9,1240,1,28,-763,1,28,-744,1,28,-725,1,28,-706,1,28,-687,1,28,-668,1,28,-649,1,28,-630,1,28,-611,1,28,-592,0,28,-573,0,28,-554,0,28,-535,0,28,-516,1,28,112,1,28,131,1,28,150,1,28,169,1,28,188,1,28,207,1,28,226,1,28,245,1,28,264,1,28,283,1,28,302,1,28,321,1,28,340,1,28,359,1,28,378,1,28,397,1,28,416,0,28,435,0,28,454,0,28,987,1,28,1025,0,28,1120,0,28,1139,0,28,1158,1,47,-771,1,47,-751,1,47,-732,1,47,-713,1,47,-694,1,47,-675,1,47,-656,1,47,-637,1,47,-618,1,47,-599,0,47,-580,0,47,-561,0,47,-542,0,47,-523,0,47,-84,1,47,68,1,47,87,1,47,106,1,47,125,1,47,145,1,47,164,1,47,183,1,47,202,1,47,221,1,47,240,1,47,259,1,47,278,1,47,297,1,47,316,1,47,335,1,47,354,1,47,373,1,47,392,1,47,411,1,47,431,1,47,450,0,47,469,0,47,964,1,47,1021,0,47,1155,0,47,1174,0,66,-758,1,66,-738,1,66,-719,1,66,-700,1,66,-681,1,66,-662,1,66,-643,1,66,-624,1,66,-605,0,66,-585,0,66,-107,1,66,-88,1,66,-69,1,66,-50,1,66,-31,1,66,-12,1,66,7,1,66,27,1,66,46,1,66,65,1,66,84,1,66,103,1,66,122,1,66,141,1,66,160,1,66,180,1,66,199,1,66,218,1,66,237,1,66,256,1,66,275,1,66,294,1,66,314,1,66,333,1,66,352,1,66,371,1,66,390,1,66,409,1,66,428,1,66,447,1,66,467,0,66,486,0,66,811,1,66,1002,1,66,1251,1,85,-820,1,85,-801,1,85,-782,1,85,-763,1,85,-743,1,85,-724,1,85,-705,1,85,-686,1,85,-667,1,85,-647,1,85,-628,1,85,-609,1,85,-129,1,85,-109,1,85,-90,1,85,-71,1,85,-52,1,85,-33,1,85,-13,1,85,6,1,85,25,1,85,44,1,85,63,1,85,83,1,85,102,1,85,121,1,85,140,1,85,160,0,85,179,0,85,198,1,85,217,1,85,236,1,85,256,1,85,275,1,85,294,1,85,313,1,85,332,1,85,352,1,85,371,1,85,390,1,85,409,1,85,428,1,85,448,1,85,467,0,85,486,0,85,774,1,85,986,1,85,1235,1,85,1255,1,104,-844,1,104,-747,1,104,-728,1,104,-709,1,104,-689,1,104,-670,1,104,-631,1,104,-612,1,104,-129,1,104,-110,1,104,-90,1,104,-71,0,104,-52,0,104,-32,0,104,-13,1,104,6,1,104,25,1,104,45,1,104,64,1,104,83,1,104,103,1,104,122,1,104,141,1,104,161,0,104,180,0,104,199,0,104,219,1,104,238,0,104,257,1,104,277,0,104,296,0,104,315,0,104,335,1,104,354,1,104,373,1,104,393,1,104,412,1,104,431,0,104,450,0,104,470,0,104,489,0,104,508,0,104,779,1,104,798,1,104,991,1,104,1049,1,123,-867,1,123,-847,1,123,-147,0,123,-128,1,123,-108,0,123,-89,0,123,-69,0,123,-50,0,123,-30,0,123,-11,0,123,9,0,123,28,0,123,47,1,123,67,1,123,86,1,123,106,1,123,125,1,123,145,1,123,164,0,123,184,0,123,203,0,123,222,0,123,242,0,123,261,0,123,281,0,123,300,0,123,320,0,123,339,0,123,359,1,123,378,1,123,397,1,123,417,1,123,767,1,123,786,1,123,1039,0,123,1059,0,123,1078,1,123,1234,0,123,1253,1,142,-908,1,142,-889,1,142,-869,1,142,-849,1,142,-163,0,142,-144,0,142,-124,0,142,-105,0,142,-85,0,142,-66,0,142,-46,0,142,-26,0,142,-7,0,142,13,0,142,32,0,142,52,0,142,72,0,142,91,0,142,111,0,142,130,0,142,150,0,142,170,0,142,189,0,142,209,0,142,228,0,142,248,0,142,268,0,142,287,0,142,307,0,142,326,0,142,346,0,142,366,1,142,385,1,142,405,1,142,444,1,142,464,1,142,483,1,142,758,1,142,777,1,142,797,1,142,993,1,142,1012,1,142,1032,0,142,1052,0,142,1071,0,142,1091,1,142,1208,1,142,1228,1,161,-969,1,161,-930,1,161,-910,1,161,-890,1,161,-159,0,161,-139,0,161,-119,0,161,-99,0,161,-80,0,161,-60,0,161,-40,0,161,-20,0,161,0,0,161,19,0,161,39,0,161,59,0,161,79,0,161,98,0,161,118,0,161,138,0,161,158,0,161,178,0,161,197,0,161,217,0,161,237,0,161,257,0,161,276,0,161,296,0,161,316,0,161,336,0,161,356,0,161,375,0,161,435,1,161,454,1,161,474,1,161,494,1,161,514,1,161,751,1,161,771,1,161,791,1,161,810,1,161,988,1,161,1008,1,161,1028,1,161,1048,1,161,1067,1,161,1206,1,180,-1011,1,180,-991,1,180,-971,1,180,-951,1,180,-931,1,180,-911,1,180,-891,1,180,-771,1,180,-671,1,180,-152,0,180,-132,0,180,-112,0,180,-92,0,180,-72,0,180,-52,0,180,-32,0,180,-12,0,180,8,0,180,28,0,180,48,0,180,68,0,180,88,0,180,108,0,180,128,0,180,148,0,180,168,0,180,188,0,180,208,0,180,228,0,180,248,0,180,268,0,180,288,0,180,308,0,180,328,0,180,348,0,180,368,0,180,428,0,180,448,0,180,467,0,180,487,1,180,507,1,180,527,0,180,547,0,180,747,1,180,767,1,180,787,1,180,807,1,180,827,1,180,947,1,180,967,1,180,987,1,180,1007,1,180,1027,1,180,1047,1,180,1207,1,199,-1558,0,199,-1052,1,199,-1032,1,199,-1012,1,199,-992,1,199,-972,1,199,-891,1,199,-729,0,199,-143,0,199,-123,0,199,-103,0,199,-82,0,199,-62,0,199,-42,0,199,-22,0,199,-2,0,199,19,0,199,39,0,199,59,0,199,79,0,199,99,0,199,120,0,199,140,0,199,160,0,199,180,0,199,200,0,199,221,0,199,241,0,199,261,0,199,281,0,199,301,0,199,322,0,199,342,0,199,362,0,199,423,0,199,443,0,199,463,0,199,483,0,199,504,0,199,524,0,199,544,0,199,564,0,199,746,1,199,766,1,199,786,1,199,807,1,199,827,1,199,847,1,199,948,1,199,968,1,199,989,1,199,1009,1,199,1029,1,199,1049,1,218,-1053,1,218,-1033,1,218,-1012,1,218,-992,1,218,-828,0,218,-787,1,218,-153,0,218,-132,0,218,-112,0,218,-91,0,218,-71,0,218,-50,0,218,-30,0,218,-9,0,218,11,0,218,31,0,218,52,0,218,72,0,218,93,0,218,113,0,218,134,0,218,154,0,218,175,0,218,195,0,218,216,0,218,236,0,218,257,0,218,277,0,218,298,0,218,318,0,218,338,0,218,359,0,218,400,0,218,420,0,218,441,0,218,461,0,218,482,0,218,502,0,218,523,0,218,543,0,218,564,0,218,584,0,218,707,1,218,727,1,218,748,1,218,768,1,218,789,1,218,809,1,218,830,1,218,850,1,218,870,1,218,932,1,218,952,1,218,973,1,218,993,1,218,1014,0,218,1034,1,218,1055,1,218,1075,0,218,1096,0,218,1116,0,237,-1053,1,237,-1032,1,237,-1011,1,237,-991,1,237,-140,0,237,-119,0,237,-98,0,237,-78,0,237,-57,0,237,-36,0,237,-15,0,237,5,0,237,26,0,237,47,0,237,68,0,237,88,0,237,109,0,237,130,0,237,151,0,237,171,0,237,192,0,237,213,0,237,234,0,237,254,0,237,275,0,237,296,0,237,317,0,237,337,0,237,400,0,237,420,0,237,441,0,237,462,0,237,483,0,237,503,0,237,524,0,237,545,0,237,566,0,237,690,1,237,711,1,237,732,1,237,752,1,237,773,1,237,794,1,237,815,1,237,835,1,237,856,1,237,877,1,237,898,0,237,918,1,237,939,1,237,960,1,237,981,1,237,1001,0,237,1022,0,237,1043,0,237,1064,0,237,1084,0,237,1105,0,237,1126,0,237,1147,0,237,1167,0,237,1209,0,256,-1115,1,256,-1073,1,256,-1052,1,256,-1031,1,256,-1010,1,256,-989,1,256,-146,0,256,-125,0,256,-104,0,256,-83,0,256,-62,0,256,-41,0,256,-20,0,256,1,0,256,22,0,256,43,0,256,65,0,256,86,0,256,107,0,256,128,0,256,149,0,256,170,0,256,191,0,256,212,0,256,233,0,256,254,0,256,275,0,256,296,0,256,317,0,256,338,0,256,381,0,256,402,0,256,423,0,256,444,0,256,465,0,256,486,0,256,591,0,256,612,0,256,633,0,256,654,0,256,676,0,256,697,0,256,718,1,256,739,1,256,760,1,256,781,1,256,802,1,256,823,1,256,844,1,256,865,1,256,886,0,256,907,1,256,928,1,256,949,1,256,970,1,256,992,0,256,1013,0,256,1034,0,256,1055,0,256,1076,0,256,1097,0,256,1118,0,256,1139,0,256,1160,0,256,1181,0,275,-1136,1,275,-1093,1,275,-1072,1,275,-1050,1,275,-1029,1,275,-1007,1,275,-986,0,275,-815,0,275,-129,0,275,-108,0,275,-86,0,275,-65,0,275,-44,0,275,-22,0,275,-1,0,275,21,0,275,42,0,275,64,0,275,85,0,275,106,0,275,128,0,275,149,0,275,171,0,275,192,0,275,214,0,275,235,0,275,256,0,275,278,0,275,299,0,275,321,0,275,363,0,275,385,0,275,406,0,275,428,0,275,449,0,275,471,0,275,492,0,275,535,0,275,556,0,275,578,0,275,599,0,275,620,0,275,642,0,275,663,0,275,685,0,275,706,1,275,728,1,275,749,1,275,770,1,275,792,1,275,813,1,275,835,1,275,856,1,275,878,1,275,899,0,275,920,0,275,942,1,275,963,1,275,985,1,275,1006,0,275,1027,0,275,1049,0,275,1070,0,275,1092,0,275,1113,0,275,1135,0,275,1156,0,275,1177,0,275,1199,0,294,-1135,0,294,-1113,1,294,-1091,1,294,-1069,1,294,-1048,1,294,-1026,1,294,-1004,0,294,-982,0,294,-960,0,294,-895,0,294,-830,0,294,-88,0,294,-66,0,294,-44,0,294,-23,0,294,-1,0,294,21,0,294,43,0,294,65,0,294,86,0,294,108,0,294,130,0,294,152,0,294,174,0,294,195,0,294,217,0,294,239,0,294,261,0,294,283,0,294,305,0,294,348,0,294,370,0,294,392,0,294,414,0,294,435,0,294,457,0,294,523,0,294,544,0,294,566,0,294,588,0,294,610,0,294,632,0,294,653,0,294,675,0,294,697,0,294,719,0,294,741,1,294,763,1,294,784,1,294,806,1,294,828,1,294,850,0,294,872,0,294,893,0,294,915,0,294,937,0,294,959,0,294,981,0,294,1002,0,294,1024,0,294,1046,0,294,1068,0,294,1090,0,294,1111,0,294,1133,0,294,1155,0,294,1177,0,294,1199,0,313,-1155,0,313,-1133,0,313,-1111,0,313,-1088,0,313,-1066,0,313,-1044,0,313,-1022,0,313,-999,0,313,-977,0,313,-955,0,313,-933,0,313,-911,0,313,-888,0,313,-866,0,313,-844,0,313,-822,0,313,-88,0,313,-66,0,313,-43,0,313,-21,0,313,1,0,313,23,0,313,46,0,313,68,0,313,90,0,313,112,0,313,135,0,313,157,0,313,201,0,313,224,0,313,246,0,313,268,0,313,312,0,313,357,0,313,379,0,313,401,0,313,424,0,313,446,0,313,468,0,313,490,0,313,513,0,313,535,0,313,557,0,313,579,0,313,602,0,313,624,0,313,646,0,313,668,0,313,690,0,313,713,0,313,735,0,313,757,0,313,779,0,313,802,0,313,824,0,313,846,0,313,868,0,313,891,0,313,913,0,313,935,0,313,957,0,313,980,0,313,1002,0,313,1024,0,313,1046,0,313,1068,0,313,1091,0,313,1113,0,313,1135,0,313,1157,0,313,1180,0,313,1202,0,332,-1153,0,332,-1130,0,332,-1107,0,332,-1085,0,332,-1062,0,332,-1039,0,332,-1017,0,332,-994,0,332,-971,0,332,-949,0,332,-926,0,332,-903,0,332,-880,0,332,-858,0,332,-835,0,332,-812,0,332,-86,0,332,-63,0,332,-40,0,332,-18,0,332,5,0,332,28,0,332,51,0,332,73,0,332,96,0,332,368,0,332,391,0,332,414,0,332,437,0,332,459,0,332,482,0,332,505,0,332,527,0,332,550,0,332,573,0,332,596,0,332,618,0,332,641,0,332,664,0,332,686,0,332,709,0,332,732,0,332,754,0,332,777,0,332,800,0,332,823,0,332,845,0,332,868,0,332,891,0,332,913,0,332,936,0,332,959,0,332,982,0,332,1004,0,332,1027,0,332,1050,0,332,1072,0,332,1095,0,332,1118,0,332,1140,0,332,1163,0,332,1186,0,332,1299,0,351,-1196,0,351,-1173,0,351,-1150,0,351,-1127,0,351,-1103,0,351,-1080,0,351,-1057,0,351,-1034,0,351,-1010,0,351,-987,0,351,-964,0,351,-941,0,351,-918,0,351,-894,0,351,-871,0,351,-848,0,351,-825,0,351,-801,0,351,-778,0,351,-58,0,351,-35,0,351,-12,0,351,11,0,351,35,0,351,58,0,351,81,0,351,104,0,351,337,0,351,360,0,351,383,0,351,406,0,351,429,0,351,453,0,351,476,0,351,499,0,351,522,0,351,546,0,351,569,0,351,592,0,351,615,0,351,638,0,351,662,0,351,685,0,351,708,0,351,731,0,351,755,0,351,778,0,351,801,0,351,824,0,351,847,0,351,871,0,351,894,0,351,917,0,351,940,0,351,964,0,351,987,0,351,1010,0,351,1033,0,351,1056,0,351,1080,0,351,1103,0,351,1126,0,351,1149,0,351,1173,0,351,1265,0,351,1289,0,351,1335,0,351,1358,0,351,1382,0,370,-1217,0,370,-1193,0,370,-1170,0,370,-1146,0,370,-1122,0,370,-1098,0,370,-1074,0,370,-1051,0,370,-1027,0,370,-1003,0,370,-979,0,370,-955,0,370,-932,0,370,-908,0,370,-884,0,370,-860,0,370,-836,0,370,-813,0,370,-789,0,370,-51,0,370,-28,0,370,91,0,370,305,0,370,329,0,370,353,0,370,377,0,370,401,0,370,424,0,370,448,0,370,472,0,370,496,0,370,543,0,370,567,0,370,591,0,370,615,0,370,639,0,370,662,0,370,686,0,370,710,0,370,734,0,370,757,0,370,781,0,370,805,0,370,829,0,370,853,0,370,876,0,370,900,0,370,924,0,370,948,0,370,972,0,370,995,0,370,1019,0,370,1043,0,370,1067,0,370,1091,0,370,1114,0,370,1138,0,370,1162,0,370,1186,0,370,1210,0,370,1281,0,370,1400,0,389,-1214,0,389,-1190,0,389,-1165,0,389,-1141,0,389,-1116,0,389,-1092,0,389,-1068,0,389,-1043,0,389,-1019,0,389,-994,0,389,-970,0,389,-946,0,389,-921,0,389,-897,0,389,-872,0,389,-848,0,389,-823,0,389,-799,0,389,-775,0,389,-91,0,389,-67,0,389,-42,0,389,-18,0,389,226,0,389,275,0,389,300,0,389,324,0,389,348,0,389,373,0,389,397,0,389,422,0,389,446,0,389,470,0,389,544,0,389,568,0,389,593,0,389,617,0,389,641,0,389,666,0,389,690,0,389,715,0,389,739,0,389,763,0,389,788,0,389,812,0,389,837,0,389,861,0,389,886,0,389,910,0,389,934,0,389,959,0,389,983,0,389,1008,0,389,1032,0,389,1056,0,389,1081,0,389,1105,0,389,1130,0,389,1154,0,389,1252,0,389,1276,0,389,1398,0,408,-1235,0,408,-1210,0,408,-1185,0,408,-1160,0,408,-1135,0,408,-1110,0,408,-1085,0,408,-1060,0,408,-1034,0,408,-1009,0,408,-984,0,408,-959,0,408,-934,0,408,-909,0,408,-884,0,408,-859,0,408,-834,0,408,-809,0,408,-783,0,408,-758,0,408,-733,0,408,-81,0,408,-56,0,408,-31,0,408,-5,0,408,95,0,408,145,0,408,170,0,408,195,0,408,220,0,408,271,0,408,296,0,408,321,0,408,346,0,408,371,0,408,396,0,408,421,0,408,446,0,408,471,0,408,547,0,408,572,0,408,597,0,408,622,0,408,647,0,408,672,0,408,697,0,408,722,0,408,748,0,408,773,0,408,798,0,408,823,0,408,848,0,408,873,0,408,898,0,408,923,0,408,948,0,408,973,0,408,999,0,408,1024,0,408,1049,0,408,1074,0,408,1099,0,408,1124,0,408,1149,0,408,1174,0,408,1199,0,408,1224,0,408,1250,0,408,1275,0,427,-1231,0,427,-1205,0,427,-1180,0,427,-1154,0,427,-1128,0,427,-1102,0,427,-1076,0,427,-1050,0,427,-1024,0,427,-999,0,427,-973,0,427,-947,0,427,-921,0,427,-895,0,427,-869,0,427,-843,0,427,-818,0,427,-792,0,427,-766,0,427,-740,0,427,-714,0,427,-68,0,427,-42,0,427,-16,0,427,10,0,427,113,0,427,139,0,427,191,0,427,217,0,427,242,0,427,268,0,427,423,0,427,449,0,427,475,0,427,527,0,427,553,0,427,579,0,427,604,0,427,630,0,427,656,0,427,682,0,427,708,0,427,734,0,427,759,0,427,785,0,427,811,0,427,837,0,427,863,0,427,889,0,427,915,0,427,940,0,427,966,0,427,992,0,427,1018,0,427,1044,0,427,1070,0,427,1096,0,427,1121,0,427,1147,0,427,1173,0,427,1199,0,427,1225,0,427,1251,0,427,1277,0,427,1302,0,427,1406,0,427,1432,0,446,-1226,0,446,-1200,0,446,-1173,0,446,-1146,0,446,-1120,0,446,-1093,0,446,-1066,0,446,-1039,0,446,-1013,0,446,-986,0,446,-959,0,446,-933,0,446,-906,0,446,-879,0,446,-853,0,446,-826,0,446,-799,0,446,-773,0,446,-746,0,446,-719,0,446,-693,0,446,1,0,446,28,0,446,55,0,446,81,0,446,108,0,446,161,0,446,188,0,446,215,0,446,241,0,446,268,0,446,401,0,446,428,0,446,455,0,446,508,0,446,535,0,446,562,0,446,588,0,446,615,0,446,642,0,446,668,0,446,695,0,446,722,0,446,748,0,446,775,0,446,802,0,446,828,0,446,855,0,446,882,0,446,908,0,446,935,0,446,962,0,446,989,0,446,1015,0,446,1042,0,446,1069,0,446,1095,0,446,1122,0,446,1149,0,446,1175,0,446,1202,0,446,1229,0,446,1255,0,446,1282,0,446,1309,0,446,1335,0,446,1362,0,465,-1220,0,465,-1193,0,465,-1165,0,465,-1138,0,465,-1110,0,465,-1082,0,465,-1055,0,465,-1027,0,465,-1000,0,465,-972,0,465,-944,0,465,-917,0,465,-889,0,465,-862,0,465,-834,0,465,-806,0,465,-779,0,465,-751,0,465,-724,0,465,-696,0,465,-668,0,465,-641,0,465,-6,0,465,22,0,465,49,0,465,77,0,465,105,0,465,132,0,465,160,0,465,187,0,465,215,0,465,243,0,465,270,0,465,298,0,465,325,0,465,353,0,465,381,0,465,408,0,465,436,0,465,463,0,465,491,0,465,546,0,465,574,0,465,601,0,465,629,0,465,657,0,465,684,0,465,712,0,465,739,0,465,767,0,465,795,0,465,822,0,465,850,0,465,877,0,465,905,0,465,933,0,465,960,0,465,988,0,465,1015,0,465,1043,0,465,1071,0,465,1098,0,465,1126,0,465,1153,0,465,1181,0,465,1209,0,465,1236,0,465,1264,0,465,1291,0,465,1319,0,465,1347,0,465,1374,0,484,-1213,0,484,-1185,0,484,-1156,0,484,-1127,0,484,-1099,0,484,-1070,0,484,-1042,0,484,-1013,0,484,-984,0,484,-956,0,484,-927,0,484,-899,0,484,-870,0,484,-841,0,484,-813,0,484,-784,0,484,-755,0,484,-727,0,484,-698,0,484,-670,0,484,-584,0,484,-555,0,484,-40,0,484,-11,0,484,17,0,484,46,0,484,74,0,484,103,0,484,132,0,484,160,0,484,189,0,484,218,0,484,246,0,484,275,0,484,303,0,484,332,0,484,361,0,484,389,0,484,418,0,484,446,0,484,475,0,484,504,0,484,532,0,484,561,0,484,590,0,484,618,0,484,647,0,484,675,0,484,704,0,484,733,0,484,761,0,484,790,0,484,819,0,484,847,0,484,876,0,484,904,0,484,933,0,484,962,0,484,990,0,484,1019,0,484,1047,0,484,1076,0,484,1105,0,484,1133,0,484,1162,0,484,1191,0,484,1219,0,484,1248,0,484,1276,0,484,1305,0,484,1334,0,484,1362,0,484,1391,0,503,-1265,0,503,-1235,0,503,-1205,0,503,-1175,0,503,-1146,0,503,-1116,0,503,-1086,0,503,-1056,0,503,-1027,0,503,-997,0,503,-967,0,503,-937,0,503,-908,0,503,-878,0,503,-848,0,503,-818,0,503,-789,0,503,-759,0,503,-729,0,503,-699,0,503,-670,0,503,-610,0,503,44,0,503,74,0,503,104,0,503,133,0,503,163,0,503,193,0,503,223,0,503,252,0,503,282,0,503,312,0,503,342,0,503,371,0,503,401,0,503,431,0,503,461,0,503,490,0,503,520,0,503,550,0,503,580,0,503,609,0,503,639,0,503,669,0,503,699,0,503,728,0,503,758,0,503,788,0,503,818,0,503,847,0,503,877,0,503,907,0,503,937,0,503,966,0,503,996,0,503,1026,0,503,1055,0,503,1085,0,503,1115,0,503,1145,0,503,1174,0,503,1204,0,503,1234,0,503,1264,0,503,1293,0,503,1323,0,503,1353,0,503,1383,0,522,-1258,0,522,-1227,0,522,-1196,0,522,-1165,0,522,-1134,0,522,-1103,0,522,-1072,0,522,-1041,0,522,-1010,0,522,-979,0,522,-948,0,522,-917,0,522,-886,0,522,-855,0,522,-824,0,522,-762,0,522,-731,0,522,-700,0,522,-669,0,522,-638,0,522,-607,0,522,-576,0,522,-80,0,522,-18,0,522,13,0,522,44,0,522,75,0,522,106,0,522,137,0,522,168,0,522,199,0,522,230,0,522,261,0,522,292,0,522,323,0,522,354,0,522,385,0,522,416,0,522,447,0,522,478,0,522,509,0,522,540,0,522,571,0,522,602,0,522,633,0,522,664,0,522,695,0,522,726,0,522,757,0,522,788,0,522,819,0,522,850,0,522,881,0,522,912,0,522,943,0,522,974,0,522,1005,0,522,1036,0,522,1067,0,522,1098,0,522,1129,0,522,1160,0,522,1191,0,522,1222,0,522,1253,0,522,1284,0,522,1315,0,522,1346,0,522,1377,0,522,1408,0,541,-1282,0,541,-1249,0,541,-1217,0,541,-1184,0,541,-1152,0,541,-1120,0,541,-1087,0,541,-1055,0,541,-1022,0,541,-990,0,541,-958,0,541,-925,0,541,-893,0,541,-860,0,541,-828,0,541,-763,0,541,-731,0,541,-698,0,541,-666,0,541,-634,0,541,-601,0,541,-83,0,541,-18,0,541,177,0,541,209,0,541,241,0,541,274,0,541,306,0,541,339,0,541,371,0,541,403,0,541,436,0,541,468,0,541,501,0,541,533,0,541,565,0,541,598,0,541,630,0,541,663,0,541,695,0,541,727,0,541,760,0,541,792,0,541,825,0,541,857,0,541,889,0,541,922,0,541,954,0,541,987,0,541,1019,0,541,1051,0,541,1084,0,541,1116,0,541,1149,0,541,1181,0,541,1213,0,541,1246,0,541,1278,0,541,1311,0,541,1343,0,541,1570,0,560,-1307,0,560,-1273,0,560,-1239,0,560,-1205,0,560,-1171,0,560,-1137,0,560,-1103,0,560,-1069,0,560,-1036,0,560,-1002,0,560,-968,0,560,-934,0,560,-900,0,560,-798,0,560,-764,0,560,-730,0,560,-696,0,560,-662,0,560,-628,0,560,-50,0,560,86,0,560,120,0,560,222,0,560,256,0,560,290,0,560,324,0,560,358,0,560,392,0,560,426,0,560,460,0,560,493,0,560,527,0,560,561,0,560,595,0,560,629,0,560,663,0,560,697,0,560,731,0,560,765,0,560,799,0,560,833,0,560,867,0,560,901,0,560,935,0,560,969,0,560,1003,0,560,1037,0,560,1071,0,560,1105,0,560,1139,0,560,1173,0,560,1207,0,560,1241,0,560,1275,0,560,1309,0,560,1343,0,560,1581,0,560,1615,0,579,-1299,0,579,-1264,0,579,-1228,0,579,-1192,0,579,-1156,0,579,-1121,0,579,-1085,0,579,-1049,0,579,-1013,0,579,-978,0,579,-942,0,579,-763,0,579,-727,0,579,-692,0,579,-656,0,579,-620,0,579,-48,0,579,131,0,579,274,0,579,310,0,579,345,0,579,381,0,579,417,0,579,453,0,579,488,0,579,524,0,579,560,0,579,596,0,579,631,0,579,667,0,579,703,0,579,739,0,579,774,0,579,810,0,579,846,0,579,882,0,579,917,0,579,953,0,579,989,0,579,1025,0,579,1060,0,579,1096,0,579,1132,0,579,1168,0,579,1203,0,579,1239,0,579,1275,0,579,1311,0,579,1346,0,579,1382,0,579,1597,0,598,-1592,0,598,-1554,0,598,-1517,0,598,-1403,0,598,-1366,0,598,-1328,0,598,-1290,0,598,-1252,0,598,-1215,0,598,-1177,0,598,-1139,0,598,-1101,0,598,-1063,0,598,-1026,0,598,-988,0,598,-950,0,598,-761,0,598,-724,0,598,-648,0,598,70,0,598,107,0,598,145,0,598,183,0,598,296,0,598,334,0,598,372,0,598,410,0,598,447,0,598,485,0,598,523,0,598,561,0,598,599,0,598,636,0,598,674,0,598,712,0,598,750,0,598,787,0,598,825,0,598,863,0,598,901,0,598,938,0,598,976,0,598,1014,0,598,1052,0,598,1090,0,598,1127,0,598,1165,0,598,1203,0,598,1241,0,598,1278,0,598,1316,0,598,1354,0,598,1392,0,598,1429,0,598,1467,0,598,1505,0,598,1543,0,598,1618,0,617,-1640,0,617,-1600,0,617,-1560,0,617,-1519,0,617,-1479,0,617,-1439,0,617,-1399,0,617,-1359,0,617,-1319,0,617,-1279,0,617,-1239,0,617,-1199,0,617,-1159,0,617,-1119,0,617,-1079,0,617,-1039,0,617,-998,0,617,-958,0,617,-798,0,617,-758,0,617,-477,0,617,-437,0,617,84,0,617,124,0,617,164,0,617,244,0,617,284,0,617,324,0,617,364,0,617,404,0,617,444,0,617,484,0,617,524,0,617,565,0,617,605,0,617,645,0,617,685,0,617,725,0,617,765,0,617,805,0,617,845,0,617,885,0,617,925,0,617,965,0,617,1005,0,617,1045,0,617,1086,0,617,1126,0,617,1166,0,617,1206,0,617,1246,0,617,1286,0,617,1326,0,617,1366,0,617,1406,0,617,1446,0,617,1486,0,617,1526,0,617,1566,0,617,1607,0,617,1647,0,617,1687,0,617,1727,0,636,-1608,0,636,-1565,0,636,-1522,0,636,-1480,0,636,-1437,0,636,-1394,0,636,-1351,0,636,-1309,0,636,-1266,0,636,-1223,0,636,-1180,0,636,-1138,0,636,-1095,0,636,-1052,0,636,-1009,0,636,-967,0,636,-924,0,636,-710,0,636,-668,0,636,-497,0,636,-454,0,636,-411,0,636,-198,0,636,102,0,636,144,0,636,187,0,636,230,0,636,272,0,636,315,0,636,358,0,636,401,0,636,443,0,636,486,0,636,529,0,636,572,0,636,614,0,636,657,0,636,700,0,636,743,0,636,785,0,636,828,0,636,871,0,636,913,0,636,956,0,636,999,0,636,1042,0,636,1084,0,636,1127,0,636,1170,0,636,1213,0,636,1255,0,636,1298,0,636,1341,0,636,1384,0,636,1426,0,636,1469,0,636,1512,0,636,1554,0,636,1597,0,636,1640,0,636,1683,0,636,1725,0,636,1768,0,655,-1800,0,655,-1754,0,655,-1663,0,655,-1617,0,655,-1571,0,655,-1525,0,655,-1479,0,655,-1433,0,655,-1388,0,655,-1342,0,655,-1296,0,655,-1250,0,655,-1204,0,655,-1159,0,655,-1113,0,655,-1067,0,655,-1021,0,655,-975,0,655,-929,0,655,-700,0,655,-517,0,655,-471,0,655,-425,0,655,-242,0,655,-196,0,655,-151,0,655,124,0,655,170,0,655,216,0,655,262,0,655,308,0,655,399,0,655,445,0,655,491,0,655,537,0,655,582,0,655,628,0,655,674,0,655,720,0,655,766,0,655,812,0,655,857,0,655,903,0,655,949,0,655,995,0,655,1041,0,655,1086,0,655,1132,0,655,1178,0,655,1224,0,655,1270,0,655,1316,0,655,1361,0,655,1407,0,655,1453,0,655,1499,0,655,1545,0,655,1590,0,655,1636,0,655,1682,0,655,1728,0,655,1774,0,674,-1775,0,674,-1627,0,674,-1578,0,674,-1528,0,674,-1479,0,674,-1429,0,674,-1380,0,674,-1330,0,674,-1281,0,674,-1231,0,674,-1182,0,674,-1133,0,674,-1034,0,674,-984,0,674,-935,0,674,-885,0,674,-836,0,674,-688,0,674,-490,0,674,-440,0,674,-391,0,674,-341,0,674,153,0,674,202,0,674,252,0,674,301,0,674,351,0,674,400,0,674,499,0,674,548,0,674,598,0,674,647,0,674,697,0,674,746,0,674,796,0,674,845,0,674,895,0,674,944,0,674,993,0,674,1043,0,674,1092,0,674,1142,0,674,1191,0,674,1241,0,674,1290,0,674,1340,0,674,1389,0,674,1438,0,674,1488,0,674,1537,0,674,1587,0,674,1636,0,674,1686,0,674,1735,0,674,1784,0,693,-1585,0,693,-1531,0,693,-1477,0,693,-1424,0,693,-1316,0,693,-1262,0,693,-1209,0,693,-1155,0,693,-1101,0,693,-1047,0,693,-940,0,693,-832,0,693,-725,0,693,-671,0,693,-510,0,693,-456,0,693,-402,0,693,-349,0,693,-295,0,693,189,0,693,243,0,693,296,0,693,619,0,693,780,0,693,834,0,693,888,0,693,941,0,693,995,0,693,1049,0,693,1103,0,693,1156,0,693,1210,0,693,1264,0,693,1318,0,693,1371,0,693,1425,0,693,1479,0,693,1533,0,693,1586,0,693,1640,0,693,1748,0,712,-1122,0,712,-1063,0,712,-945,0,712,-827,0,712,-768,0,712,-473,0,712,-414,0,712,-356,0,712,-297,0,712,-238,0,712,529,0,712,706,0,712,765,0,712,883,0,712,942,0,712,1000,0,712,1059,0,712,1118,0,712,1177,0,712,1236,0,712,1295,0,712,1354,0,712,1413,0,712,1472,0,731,-1212,0,731,-1146,0,731,-1081,0,731,-950,0,731,-885,0,731,-820,0,731,-493,0,731,-427,0,731,-362,0,731,-297,0,731,-231,0,731,553,0,731,814,0,731,880,0,731,945,0,731,1010,0,731,1076,0,731,1141,0,731,1272,0,750,-1103,0,750,-956,0,750,-882,0,750,-809,0,750,-515,0,750,-442,0,750,-368,0,750,-295,0,750,-222,0,750,586,0,750,879,0,750,953,0,750,1026,0,750,1100,0,750,1393,0,769,-1192,0,769,-964,0,769,-888,0,769,-812,0,769,-660,0,769,-584,0,769,-508,0,769,-432,0,769,-356,0,769,-280,0,769,1012,0];</script>
+<script>
+(function(){
+  // Decorative QR-style mark (not a scannable code)
+  var svg=document.getElementById('qr'),N=25,s=7,out='';
+  function finder(x,y){out+='<rect x="'+x+'" y="'+y+'" width="7" height="7" fill="#1B1C18"/><rect x="'+(x+1)+'" y="'+(y+1)+'" width="5" height="5" fill="#fff"/><rect x="'+(x+2)+'" y="'+(y+2)+'" width="3" height="3" fill="#1B1C18"/>';}
+  function inFinder(x,y){return (x<8&&y<8)||(x>N-9&&y<8)||(x<8&&y>N-9);}
+  for(var y=0;y<N;y++)for(var x=0;x<N;x++){ s=(s*9301+49297)%233280; if(!inFinder(x,y)&&s/233280>.52) out+='<rect x="'+x+'" y="'+y+'" width="1" height="1" fill="#1B1C18"/>'; }
+  finder(0,0);finder(N-7,0);finder(0,N-7);
+  svg.innerHTML=out;
+
+  // Voice note waveform
+  var w=document.getElementById('wave'),h='',v=3;
+  for(var i=0;i<34;i++){v=(v*7+11)%23;h+='<i style="height:'+(5+v*0.75)+'px"></i>';}
+  w.innerHTML=h;
+
+  // Tabs
+  var tabs=[].slice.call(document.querySelectorAll('.tabs [role=tab]'));
+  var urls={'t-capture':'WhatsApp · Agent Coffee','t-profile':'agentcoffee.co/kivu-highlands','t-buyer':'agentcoffee.co/discover'};
+  function select(t,focus){
+    tabs.forEach(function(x){var on=x===t;x.setAttribute('aria-selected',on);x.tabIndex=on?0:-1;document.getElementById(x.getAttribute('aria-controls')).hidden=!on;});
+    var u=document.getElementById('url');if(u&&urls[t.id])u.textContent=urls[t.id];
+    var pn=document.getElementById(t.getAttribute('aria-controls')),im=pn&&pn.querySelector('img[data-src]');
+    if(im){var n=im.cloneNode();n.src=im.dataset.src;im.replaceWith(n);}
+    if(focus)t.focus();
+  }
+  var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Auto-advance demo tabs while the demo is on screen; any click hands control to the viewer
+  var prog=document.getElementById('prog'),auto=!reduce,cur=0,t0=0,DUR=7000,inView=false;
+  function tick(now){
+    if(!auto){prog.style.width='0';return;}
+    if(inView){ if(!t0)t0=now; var p=Math.min(1,(now-t0)/(+tabs[cur].dataset.dur||DUR)); prog.style.width=(p*100)+'%';
+      if(p>=1){cur=(cur+1)%tabs.length;select(tabs[cur]);t0=now;} } else t0=0;
+    requestAnimationFrame(tick);
+  }
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(function(es){inView=es[0].isIntersecting},{threshold:.35}).observe(document.querySelector('.demo-stage'));
+    if(auto)requestAnimationFrame(tick);
+  }
+  tabs.forEach(function(t,i){
+    t.addEventListener('click',function(){auto=false;cur=i;select(t)});
+    t.addEventListener('keydown',function(e){
+      if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();var n=tabs[(i+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length];select(n,true);}
+    });
+  });
+
+  // Header border + active section chip
+  var hdr=document.getElementById('hdr');
+  addEventListener('scroll',function(){hdr.classList.toggle('scrolled',scrollY>8)},{passive:true});
+  var links=[].slice.call(document.querySelectorAll('.nav-links a'));
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){links.forEach(function(l){l.classList.toggle('active',l.getAttribute('href')==='#'+e.target.id)})}})},{rootMargin:'-45% 0px -50% 0px'});
+    ['story','problem','agent','demo','insights'].forEach(function(id){var el=document.getElementById(id);if(el)io.observe(el)});
+  }
+
+  // Marquee: duplicate the photo set for a seamless loop
+  var track=document.getElementById('track');
+  if(track&&!reduce){[].slice.call(track.children).forEach(function(n){var c=n.cloneNode(true);c.setAttribute('aria-hidden','true');track.appendChild(c);});}
+
+  if('IntersectionObserver' in window && !reduce){
+    // Reveal on scroll: only for blocks that start below the first screen
+    var sel='.head,.bento > *,.pain,.layer,.agent,.feat,.side-card,.ptn .card,.hub,.phase,.ins-props > div,.manifesto,.ins-stage,.principle,.road .col,.pilot,.team .card,.pillar,.band,.cta,.chain,.chain-line,.stakes-wrap,.pillars3 > div,.profile,.sub-h,.sub-p,.adv > div,.xchg,.wall > div,.gtm,.rm,.now,.person,.belt-copy,.globe-wrap';
+    var rv=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){var t=e.target;t.classList.remove('pre');rv.unobserve(t);setTimeout(function(){t.style.transitionDelay=''},1200);}})},{rootMargin:'0px 0px -8% 0px'});
+    var groups=new Map();
+    [].slice.call(document.querySelectorAll(sel)).forEach(function(el){
+      if(el.getBoundingClientRect().top<innerHeight)return;
+      var p=el.parentElement,k=groups.get(p)||0;groups.set(p,k+1);
+      el.classList.add('reveal','pre');el.style.transitionDelay=Math.min(k,5)*70+'ms';rv.observe(el);
+    });
+
+    // Count up market figures
+    var cu=new IntersectionObserver(function(es){es.forEach(function(e){
+      if(!e.isIntersecting)return;cu.unobserve(e.target);
+      var el=e.target,to=parseFloat(el.dataset.count),dec=(el.dataset.count.split('.')[1]||'').length,pre=el.dataset.pre||'',suf=el.dataset.suf||'',s=null;
+      function f(now){if(!s)s=now;var p=Math.min(1,(now-s)/1400),v=to*(1-Math.pow(1-p,3));el.textContent=pre+v.toFixed(dec)+suf;if(p<1)requestAnimationFrame(f);}
+      requestAnimationFrame(f);
+    })},{threshold:.6});
+    [].slice.call(document.querySelectorAll('[data-count]')).forEach(function(el){if(el.getBoundingClientRect().top>innerHeight*.9)cu.observe(el);});
+
+    // Parallax on the origin band
+    var px=document.getElementById('parallax');
+    if(px)addEventListener('scroll',function(){var r=px.parentElement.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;var p=(r.top+r.height/2-innerHeight/2)/innerHeight;px.style.transform='scale(1.12) translateY('+(p*-36)+'px)';},{passive:true});
+  }
+
+  // Insights: feature list drives the insight card, auto-advancing like the demo
+  var items=[].slice.call(document.querySelectorAll('.ins-item')),iauto=!reduce,icur=0,it0=0,IDUR=6000,iview=false;
+  [].slice.call(document.querySelectorAll('.ic-voice .wave')).forEach(function(w,k){var h='',v=5+k;for(var i=0;i<30;i++){v=(v*7+11)%23;h+='<i style="height:'+(4+v*.7)+'px"></i>';}w.innerHTML=h;});
+  function ipick(i,focus){
+    icur=i;items.forEach(function(x,k){var on=k===i;x.setAttribute('aria-selected',on);x.tabIndex=on?0:-1;x.querySelector('.bar2').style.width='0';document.getElementById(x.getAttribute('aria-controls')).hidden=!on;});
+    if(focus)items[i].focus();
+  }
+  items.forEach(function(x,i){
+    x.addEventListener('click',function(){iauto=false;ipick(i)});
+    x.addEventListener('keydown',function(e){if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();iauto=false;ipick((i+(e.key==='ArrowDown'?1:items.length-1))%items.length,true);}});
+  });
+  function itick(now){
+    if(!iauto)return;
+    if(iview){if(!it0)it0=now;var p=Math.min(1,(now-it0)/IDUR);items[icur].querySelector('.bar2').style.width=(p*100)+'%';if(p>=1){ipick((icur+1)%items.length);it0=now;}}else it0=0;
+    requestAnimationFrame(itick);
+  }
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(function(es){iview=es[0].isIntersecting},{threshold:.4}).observe(document.querySelector('.ins-stage'));
+    if(iauto)requestAnimationFrame(itick);
+  }
+
+  // Journey: sticky photo follows the active step and fills the record
+  var steps=[].slice.call(document.querySelectorAll('.j-step')),jimgs=[].slice.call(document.querySelectorAll('.j-media img')),jf=document.getElementById('jfields'),js=document.getElementById('jstage');
+  var names=['Harvest','Processing','Smart Sample','Evaluation','Trade'],jcur=-1;
+  function jset(i){
+    if(i===jcur)return;jcur=i;
+    steps.forEach(function(s,k){s.classList.toggle('on',k===i)});
+    jimgs.forEach(function(m,k){m.classList.toggle('on',k===i)});
+    js.textContent='Step '+(i+1)+' of 5 · '+names[i];
+    jf.innerHTML=steps[i].dataset.f.split(',').map(function(x,k){return '<em style="animation-delay:'+k*90+'ms">+ '+x+'</em>'}).join('');
+  }
+  jset(0);
+  if('IntersectionObserver' in window){
+    var jo=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)jset(steps.indexOf(e.target))})},{rootMargin:'-48% 0px -48% 0px'});
+    steps.forEach(function(s){jo.observe(s)});
+  }
+
+
+  // ---------- Story: words light up as you read down the page ----------
+  var st=document.getElementById('storyText');
+  if(st){
+    st.innerHTML=st.textContent.split(' ').map(function(w){return '<span class="w">'+w+'</span>'}).join(' ');
+    var ws=[].slice.call(st.querySelectorAll('.w'));
+    var lightStory=function(){
+      if(reduce){ws.forEach(function(w){w.classList.add('on')});return;}
+      var r=st.getBoundingClientRect(),p=(innerHeight*.82-r.top)/(r.height+innerHeight*.3);p=Math.max(0,Math.min(1,p));
+      var n=Math.round(p*ws.length);ws.forEach(function(w,i){w.classList.toggle('on',i<n)});
+    };
+    addEventListener('scroll',lightStory,{passive:true});lightStory();
+  }
+
+  // ---------- Stakes: one sample, three possible fates ----------
+  var sk=[].slice.call(document.querySelectorAll('#skList li')),skRes=document.getElementById('skRes'),ski=0,skView=false;
+  var skText={p:'Your lot sells at the price it deserves.',r:'Your price drops, and your margin with it.',x:'Your harvest goes looking for another buyer.'};
+  function skSet(i){ski=i;sk.forEach(function(li,k){li.classList.toggle('on',k===i)});skRes.textContent=skText[sk[i].dataset.v];}
+  if(sk.length&&!reduce&&'IntersectionObserver' in window){
+    new IntersectionObserver(function(es){skView=es[0].isIntersecting},{threshold:.4}).observe(document.querySelector('.stakes'));
+    setInterval(function(){if(skView)skSet((ski+1)%sk.length)},2200);
+  }
+
+  // ---------- Exchange: today vs with Agent Coffee ----------
+  var xc=document.getElementById('xchg');
+  if(xc){
+    var XS={today:{sum:'Today, a one-way exchange. Information and evaluations stay scattered.',fwd:'Coffee + limited information',back:'Feedback rarely returns',sample:'Sample',s:'Your work creates value, then it gets lost in the exchange.',b:'Chasing details by email, sample by sample.'},
+            with:{sum:'With Agent Coffee, a continuous exchange that builds knowledge on both sides.',fwd:'Coffee, supplier profile and context',back:'Evaluations, questions and interest',sample:'Smart Sample',s:'Greater visibility, useful feedback and learning.',b:'Better information, easier evaluation and follow-up.'}};
+    var xb=[].slice.call(xc.querySelectorAll('.x-toggle button')),xAuto=!reduce,xView=false;
+    var xSet=function(m){var d=XS[m];xc.dataset.mode=m;xb.forEach(function(b){b.setAttribute('aria-pressed',b.dataset.m===m)});
+      document.getElementById('xSum').textContent=d.sum;document.getElementById('xFwd').textContent=d.fwd;document.getElementById('xBack').textContent=d.back;
+      document.getElementById('xSample').textContent=d.sample;document.getElementById('xS').textContent=d.s;document.getElementById('xB').textContent=d.b;};
+    xb.forEach(function(b){b.addEventListener('click',function(){xAuto=false;xSet(b.dataset.m)})});
+    if('IntersectionObserver' in window){
+      new IntersectionObserver(function(es){xView=es[0].isIntersecting},{threshold:.5}).observe(xc);
+      setInterval(function(){if(xAuto&&xView)xSet(xc.dataset.mode==='today'?'with':'today')},3800);
+    }
+  }
+
+  // ---------- Globe: the coffee belt ----------
+  (function(){
+    var c=document.getElementById('globe');if(!c||!window.__PTS)return;
+    var ctx=c.getContext('2d'),P=window.__PTS,N=P.length/3,rad=Math.PI/180;
+    var la=new Float32Array(N),lo=new Float32Array(N),fl=new Uint8Array(N);
+    for(var i=0;i<N;i++){la[i]=P[i*3]/10*rad;lo[i]=P[i*3+1]/10*rad;fl[i]=P[i*3+2];}
+    var css=getComputedStyle(document.documentElement);
+    function tok(n,d){return (css.getPropertyValue(n)||d).trim()||d}
+    var C={leaf:tok('--leaf','#2E6B3B'),grey:tok('--muted-2','#C3C6BD'),line:tok('--line','#E3E3DC'),ochre:tok('--ochre','#9E7118'),ink:tok('--ink','#151714'),panel:tok('--panel','#F5F5F1'),bg:tok('--bg','#fff')};
+    var O=[['Colombia',4.6,-75.5],['Brazil',-19.5,-45],['Honduras',14.7,-87.5],['Peru',-6,-77.5],['Ethiopia',6.8,38.4],['Uganda',1,32.5],['Rwanda',-2,29.8],['Kenya',-0.4,37],['Vietnam',12.7,108],['Sumatra',2.5,98.8]];
+    var W,H,R,dpr,l0=-22,p0=10,auto=!reduce,last=0,pauseUntil=0,vis=true;
+    function size(){dpr=Math.min(2,window.devicePixelRatio||1);var r=c.getBoundingClientRect();W=c.width=Math.round(r.width*dpr);H=c.height=Math.round(r.height*dpr);R=Math.min(W,H)/2*.88;draw(performance.now());}
+    function proj(lat,lon,sp0,cp0){var dl=lon-l0*rad,cl=Math.cos(dl),cf=Math.cos(lat),sf=Math.sin(lat);
+      return [cf*Math.sin(dl),cp0*sf-sp0*cf*cl,sp0*sf+cp0*cf*cl];}
+    function draw(t){
+      var sp0=Math.sin(p0*rad),cp0=Math.cos(p0*rad),cx=W/2,cy=H/2;
+      ctx.clearRect(0,0,W,H);
+      var g=ctx.createRadialGradient(cx-R*.35,cy-R*.4,R*.1,cx,cy,R);g.addColorStop(0,C.bg);g.addColorStop(1,C.panel);
+      ctx.beginPath();ctx.arc(cx,cy,R,0,Math.PI*2);ctx.fillStyle=g;ctx.fill();ctx.lineWidth=1*dpr;ctx.strokeStyle=C.line;ctx.stroke();
+      // tropics + equator
+      [[23.44,C.ochre,[5,5]],[-23.44,C.ochre,[5,5]],[0,C.line,[]]].forEach(function(L){
+        ctx.beginPath();var on=false;
+        for(var lon=-180;lon<=180;lon+=2){var q=proj(L[0]*rad,lon*rad,sp0,cp0);
+          if(q[2]>0){var x=cx+q[0]*R,y=cy-q[1]*R;if(on)ctx.lineTo(x,y);else{ctx.moveTo(x,y);on=true;}}else on=false;}
+        ctx.setLineDash(L[2].map(function(v){return v*dpr}));ctx.strokeStyle=L[1];ctx.globalAlpha=L[0]?.8:1;ctx.lineWidth=1.2*dpr;ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;
+      });
+      // land dots
+      var s0=R*.0072;
+      for(var i=0;i<N;i++){var q=proj(la[i],lo[i],sp0,cp0);if(q[2]<=0)continue;
+        var k=q[2];ctx.globalAlpha=.3+.7*k;ctx.fillStyle=fl[i]?C.leaf:C.grey;
+        var s=s0*(fl[i]?1.25:1)*(.55+.45*k);ctx.fillRect(cx+q[0]*R-s,cy-q[1]*R-s,s*2,s*2);}
+      ctx.globalAlpha=1;
+      // origin markers
+      ctx.font='500 '+(11*dpr)+'px "IBM Plex Mono", monospace';ctx.textBaseline='middle';
+      var ph=(t/1600)%1;
+      O.forEach(function(o){var q=proj(o[1]*rad,o[2]*rad,sp0,cp0);if(q[2]<.2)return;var x=cx+q[0]*R,y=cy-q[1]*R,a=Math.min(1,(q[2]-.2)*3);
+        ctx.globalAlpha=a*(1-ph);ctx.beginPath();ctx.arc(x,y,(4+ph*14)*dpr,0,Math.PI*2);ctx.strokeStyle=C.leaf;ctx.lineWidth=1.5*dpr;ctx.stroke();
+        ctx.globalAlpha=a;ctx.beginPath();ctx.arc(x,y,3.6*dpr,0,Math.PI*2);ctx.fillStyle=C.ink;ctx.fill();ctx.lineWidth=2*dpr;ctx.strokeStyle=C.bg;ctx.stroke();
+        ctx.lineWidth=4*dpr;ctx.strokeStyle=C.bg;ctx.strokeText(o[0],x+9*dpr,y);ctx.fillStyle=C.ink;ctx.fillText(o[0],x+9*dpr,y);});
+      ctx.globalAlpha=1;
+    }
+    function loop(t){
+      if(!vis){last=0;requestAnimationFrame(loop);return;}
+      var dt=last?Math.min(50,t-last):16;last=t;
+      if(auto&&t>pauseUntil)l0+=dt*.006;
+      draw(t);requestAnimationFrame(loop);
+    }
+    // drag to turn
+    var drag=null,wrapEl=document.getElementById('globeWrap');
+    wrapEl.addEventListener('pointerdown',function(e){drag={x:e.clientX,y:e.clientY,l:l0,p:p0};wrapEl.setPointerCapture(e.pointerId);});
+    wrapEl.addEventListener('pointermove',function(e){if(!drag)return;l0=drag.l-(e.clientX-drag.x)*.35;p0=Math.max(-45,Math.min(45,drag.p+(e.clientY-drag.y)*.25));pauseUntil=performance.now()+2500;if(reduce)draw(0);});
+    wrapEl.addEventListener('pointerup',function(){drag=null});wrapEl.addEventListener('pointercancel',function(){drag=null});
+    if('IntersectionObserver' in window)new IntersectionObserver(function(es){vis=es[0].isIntersecting},{rootMargin:'100px'}).observe(c);
+    addEventListener('resize',size);
+    if(document.fonts&&document.fonts.ready)document.fonts.ready.then(size);
+    size();
+    if(!reduce)requestAnimationFrame(loop);
+  })();
+
+  // Copy email
+  var btn=document.getElementById('copy'),em=document.getElementById('email');
+  btn.addEventListener('click',function(){
+    var done=function(){btn.textContent='Copied';setTimeout(function(){btn.textContent='Copy email'},1600)};
+    var sel=function(){var r=document.createRange();r.selectNodeContents(em);var s=getSelection();s.removeAllRanges();s.addRange(r);btn.textContent='Selected';};
+    try{navigator.clipboard.writeText(em.textContent).then(done,sel)}catch(e){sel()}
+  });
+})();
+</script>
+
+</body></html>
